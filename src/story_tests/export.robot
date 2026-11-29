@@ -91,6 +91,36 @@ Every source type is exported as BibTeX
     ...            booktitle=OOPSLA '89
     ...            year=1989
 
+Optional fields left empty are not exported
+    Add Source  article  hochreiter97
+    ...  author=Sepp Hochreiter and Jürgen Schmidhuber
+    ...  title=Long Short-Term Memory
+    ...  journal=Neural Computation
+    ...  year=1997
+    Go To  ${HOME_URL}/export
+    ${bibtex}=  Get Property  id=bibtex  value
+    Should Contain  ${bibtex}  @article{hochreiter97,
+    Should Not Contain  ${bibtex}  volume =
+    Should Not Contain  ${bibtex}  number =
+    Should Not Contain  ${bibtex}  pages =
+    Should Not Contain  ${bibtex}  month =
+    Should Not Contain  ${bibtex}  note =
+
+Cleared optional field is not exported
+    Add Source  article  hochreiter97
+    ...  author=Sepp Hochreiter and Jürgen Schmidhuber
+    ...  title=Long Short-Term Memory
+    ...  journal=Neural Computation
+    ...  year=1997
+    ...  volume=9
+    Click  button >> text=Modify
+    Fill Text  [name="volume"]  ${EMPTY}
+    Click  button >> text=Modify
+    Go To  ${HOME_URL}/export
+    ${bibtex}=  Get Property  id=bibtex  value
+    Should Contain  ${bibtex}  @article{hochreiter97,
+    Should Not Contain  ${bibtex}  volume =
+
 Export page copies BibTeX to clipboard
     Add Tricky Book
     Grant Permissions  clipboard-read  clipboard-write
@@ -102,6 +132,11 @@ Export page copies BibTeX to clipboard
 
 Export page downloads a bib file
     Add Tricky Book
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
     Go To  ${HOME_URL}/export
     ${download}=  Promise To Wait For Download  ${OUTPUT DIR}/references.bib
     Click  text=Download .bib file
@@ -109,6 +144,7 @@ Export page downloads a bib file
     Should Be Equal  ${file.suggestedFilename}  references.bib
     ${content}=  Get File  ${file.saveAs}
     BibTeX Should Contain Tricky Book  ${content}
+    Should Contain  ${content}  @book{martin08,
 
 Export after a search contains only the search results
     Add Source  book  martin08
