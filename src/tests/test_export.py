@@ -99,3 +99,40 @@ class TestExportRoutes(unittest.TestCase):
         page = self.client.get("/export").get_data(as_text=True)
         self.assertNotIn("<script>alert(1)</script>", page)
         self.assertIn("&lt;/textarea&gt;&lt;script&gt;", page)
+
+
+class TestExportSearchResults(unittest.TestCase):
+    def setUp(self):
+        with app.app_context():
+            setup_db()
+            add_reference(CLEAN_CODE)
+            add_reference(GOTO_HARMFUL)
+        self.client = app.test_client()
+
+    def test_export_link_keeps_search(self):
+        page = self.client.get(
+            "/?field=author&value=martin&field=title&value=&action=search"
+        ).get_data(as_text=True)
+        self.assertIn('href="/export?field=author&amp;value=martin"', page)
+
+    def test_export_link_without_search_exports_everything(self):
+        page = self.client.get("/").get_data(as_text=True)
+        self.assertIn('href="/export"', page)
+
+    def test_export_page_shows_only_search_results(self):
+        page = self.client.get("/export?field=author&value=martin").get_data(as_text=True)
+        self.assertIn("@book{martin2008,", page)
+        self.assertNotIn("dijkstra1968", page)
+        self.assertIn('href="/export/download?field=author&amp;value=martin"', page)
+
+    def test_download_contains_only_search_results(self):
+        bibtex = self.client.get(
+            "/export/download?field=type&value=article"
+        ).get_data(as_text=True)
+        self.assertIn("@article{dijkstra1968,", bibtex)
+        self.assertNotIn("martin2008", bibtex)
+
+    def test_export_without_search_results_returns_to_search(self):
+        res = self.client.get("/export?field=author&value=nobody", follow_redirects=True)
+        self.assertEqual(res.request.full_path, "/?field=author&value=nobody")
+        self.assertIn("No sources to export.", res.get_data(as_text=True))
