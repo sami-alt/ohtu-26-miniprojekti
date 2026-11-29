@@ -67,6 +67,11 @@ button, .button {
   background: var(--error);
 }
 
+.secondary {
+  background: var(--paper);
+  color: var(--accent);
+}
+
 .muted {
   color: var(--muted);
   font-weight: normal;
@@ -123,6 +128,39 @@ main > :last-child {
   background: color-mix(in srgb, var(--error) 8%, var(--paper));
   color: var(--error);
   list-style: none;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0 1rem;
+
+  & h2 {
+    margin: 0;
+  }
+}
+
+.search {
+  margin-block: 1.5rem;
+  padding: 1rem 1rem 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--canvas);
+}
+
+.filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+
+  & label {
+    display: grid;
+    /* Label sarake aina 3.5em niin useammalla riville ne linjautuu */
+    grid-template-columns: 3.5em auto;
+    align-items: baseline;
+    margin-top: 0;
+  }
 }
 
 .references li {
