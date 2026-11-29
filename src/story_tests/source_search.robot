@@ -20,10 +20,7 @@ Source filtering controls are available on the home page
 Sources can be filtered by author
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  author
-    Fill Text  input[name="value"]  Mira AuthorNorth
-    Click  text=Search
+    Search Sources By  author  Mira AuthorNorth
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterBookAlpha
     Should Not Contain  ${references}  FilterArticleBeta
@@ -32,10 +29,7 @@ Sources can be filtered by author
 Sources can be filtered by title
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  title
-    Fill Text  input[name="value"]  FilterBookAlpha
-    Click  text=Search
+    Search Sources By  title  FilterBookAlpha
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterBookAlpha
     Should Not Contain  ${references}  FilterArticleBeta
@@ -44,10 +38,7 @@ Sources can be filtered by title
 Sources can be filtered by year
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  year
-    Fill Text  input[name="value"]  2032
-    Click  text=Search
+    Search Sources By  year  2032
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterArticleBeta
     Should Not Contain  ${references}  FilterBookAlpha
@@ -56,10 +47,7 @@ Sources can be filtered by year
 Sources can be filtered by article volume
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  volume
-    Fill Text  input[name="value"]  FilterVolumeBeta42
-    Click  text=Search
+    Search Sources By  volume  FilterVolumeBeta42
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterArticleBeta
     Should Not Contain  ${references}  FilterBookAlpha
@@ -68,10 +56,7 @@ Sources can be filtered by article volume
 Sources can be filtered by article number
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  number
-    Fill Text  input[name="value"]  FilterIssueBeta7
-    Click  text=Search
+    Search Sources By  number  FilterIssueBeta7
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterArticleBeta
     Should Not Contain  ${references}  FilterBookAlpha
@@ -80,10 +65,7 @@ Sources can be filtered by article number
 Sources can be filtered by pages
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  pages
-    Fill Text  input[name="value"]  FilterArticlePages101-109
-    Click  text=Search
+    Search Sources By  pages  FilterArticlePages101-109
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterArticleBeta
     Should Not Contain  ${references}  FilterBookAlpha
@@ -92,10 +74,7 @@ Sources can be filtered by pages
 Sources can be filtered by book publisher
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  publisher
-    Fill Text  input[name="value"]  FilterPressAlpha
-    Click  text=Search
+    Search Sources By  publisher  FilterPressAlpha
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterBookAlpha
     Should Not Contain  ${references}  FilterArticleBeta
@@ -104,10 +83,7 @@ Sources can be filtered by book publisher
 Sources can be filtered by journal
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  journal
-    Fill Text  input[name="value"]  FilterJournalBeta
-    Click  text=Search
+    Search Sources By  journal  FilterJournalBeta
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterArticleBeta
     Should Not Contain  ${references}  FilterBookAlpha
@@ -116,10 +92,7 @@ Sources can be filtered by journal
 Sources can be filtered by conference booktitle
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  booktitle
-    Fill Text  input[name="value"]  FilterMeetingGamma
-    Click  text=Search
+    Search Sources By  booktitle  FilterMeetingGamma
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterPaperGamma
     Should Not Contain  ${references}  FilterBookAlpha
@@ -128,10 +101,7 @@ Sources can be filtered by conference booktitle
 Sources can be filtered by source type
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  type
-    Fill Text  input[name="value"]  book
-    Click  text=Search
+    Search Sources By  type  book
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterBookAlpha
     Should Not Contain  ${references}  FilterArticleBeta
@@ -155,10 +125,7 @@ Multiple filters show only sources matching every condition
 Clear filters restores the complete source listing
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  author
-    Fill Text  input[name="value"]  Mira AuthorNorth
-    Click  text=Search
+    Search Sources By  author  Mira AuthorNorth
     ${filtered_references}=  Get Text  .references
     Should Contain  ${filtered_references}  FilterBookAlpha
     Should Not Contain  ${filtered_references}  FilterArticleBeta
@@ -171,10 +138,7 @@ Clear filters restores the complete source listing
 An empty result shows a no matching sources message
     [Tags]  story17
     Add filtering source fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  author
-    Fill Text  input[name="value"]  NoMatchingAuthor2044
-    Click  text=Search
+    Search Sources By  author  NoMatchingAuthor2044
     Get Text  body  *=  No matching sources found.
 
 *** Keywords ***

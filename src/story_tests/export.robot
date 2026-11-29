@@ -19,50 +19,41 @@ Source Is Exported As BibTeX
 
 *** Test Cases ***
 Citation key is shown in source
-    Go To  ${HOME_URL}/new_source?type=book
-    Fill Text  [name="citation_key"]  martin08
-    Fill Text  [name="author"]        Robert C. Martin
-    Fill Text  [name="title"]         Clean Code
-    Fill Text  [name="publisher"]     Prentice Hall
-    Fill Text  [name="year"]          2008
-    Click  button >> text=Add book
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
     ${references}=  Get Text  .references
     Should Contain  ${references}  martin08
 
 Empty citation key is rejected
-    Go To  ${HOME_URL}/new_source?type=book
-    Fill Text  [name="author"]        Robert C. Martin
-    Fill Text  [name="title"]         Clean Code
-    Fill Text  [name="publisher"]     Prentice Hall
-    Fill Text  [name="year"]          2008
-    Click  button >> text=Add book
+    Try To Add Source  book  ${EMPTY}
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
     Get Title  ==  Add book
 
 Invalid citation key is rejected
-    Go To  ${HOME_URL}/new_source?type=book
-    Fill Text  [name="citation_key"]  €£$
-    Fill Text  [name="author"]        Robert C. Martin
-    Fill Text  [name="title"]         Clean Code
-    Fill Text  [name="publisher"]     Prentice Hall
-    Fill Text  [name="year"]          2008
-    Click  button >> text=Add book
+    Try To Add Source  book  €£$
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
     Get Title  ==  Add book
 
 Dual citation keys are rejected
-    Go To  ${HOME_URL}/new_source?type=book
-    Fill Text  [name="citation_key"]  martin08
-    Fill Text  [name="author"]        Robert C. Martin
-    Fill Text  [name="title"]         Clean Code
-    Fill Text  [name="publisher"]     Prentice Hall
-    Fill Text  [name="year"]          2008
-    Click  button >> text=Add book
-    Go To  ${HOME_URL}/new_source?type=book
-    Fill Text  [name="citation_key"]  martin08
-    Fill Text  [name="author"]        Robert C. Martin
-    Fill Text  [name="title"]         Clean Code
-    Fill Text  [name="publisher"]     Prentice Hall
-    Fill Text  [name="year"]          2008
-    Click  button >> text=Add book
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
+    Try To Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
     Get Title  ==  Add source
     Get Text  .flashes  *=  An entry with this citation key already exists!
 
@@ -120,12 +111,17 @@ Export page downloads a bib file
     BibTeX Should Contain Tricky Book  ${content}
 
 Export after a search contains only the search results
-    Add Source  book  martin08  author=Robert C. Martin  title=Clean Code  publisher=Prentice Hall  year=2008
-    Add Source  book  hunt99  author=Andrew Hunt  title=The Pragmatic Programmer  publisher=Addison-Wesley  year=1999
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  author
-    Fill Text  input[name="value"]  Martin
-    Click  text=Search
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
+    Add Source  book  hunt99
+    ...  author=Andrew Hunt
+    ...  title=The Pragmatic Programmer
+    ...  publisher=Addison-Wesley
+    ...  year=1999
+    Search Sources By  author  Martin
     Click  text=Export BibTeX
     ${bibtex}=  Get Property  id=bibtex  value
     Should Contain  ${bibtex}  @book{martin08,
@@ -138,8 +134,16 @@ Export after a search contains only the search results
     Should Not Contain  ${content}  hunt99
 
 Export page combines multiple books into one BibTeX output
-    Add Source  book  martin08  author=Robert C. Martin  title=Clean Code  publisher=Prentice Hall  year=2008
-    Add Source  book  hunt99  author=Andrew Hunt  title=The Pragmatic Programmer  publisher=Addison-Wesley  year=1999
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
+    Add Source  book  hunt99
+    ...  author=Andrew Hunt
+    ...  title=The Pragmatic Programmer
+    ...  publisher=Addison-Wesley
+    ...  year=1999
     Click  text=Export BibTeX
     ${bibtex}=  Get Property  id=bibtex  value
     Should Contain  ${bibtex}  @book{martin08,

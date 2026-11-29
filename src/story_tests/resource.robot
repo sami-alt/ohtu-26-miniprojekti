@@ -22,7 +22,7 @@ Open And Configure Browser
 Reset Database
     Go To  ${RESET_URL}
 
-Add Source
+Try To Add Source
     [Arguments]    ${type}    ${citation_key}    &{fields}
     Go To  ${HOME_URL}/new_source?type=${type}
     Fill Text  [name="citation_key"]  ${citation_key}
@@ -30,8 +30,19 @@ Add Source
         Fill Text  [name="${name}"]  ${value}
     END
     Click  form[method="post"] button
+
+Add Source
+    [Arguments]    ${type}    ${citation_key}    &{fields}
+    Try To Add Source  ${type}  ${citation_key}  &{fields}
     # A saved source redirects home. Fails here if the form was not accepted.
     Get Url  ==  ${HOME_URL}/
+
+Search Sources By
+    [Arguments]    ${field}    ${value}
+    Go To  ${HOME_URL}
+    Select Options By  select[name="field"]  value  ${field}
+    Fill Text  input[name="value"]  ${value}
+    Click  text=Search
 
 Add Tricky Book
     Add Source  book  oberg500
