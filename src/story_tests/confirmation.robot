@@ -29,7 +29,7 @@ Successful conference paper addition shows a confirmation message
     Fill Text  [name="title"]      A paper
     Fill Text  [name="booktitle"]  Proceedings
     Fill Text  [name="year"]       2026
-    Click  button >> text=Add a conference paper
+    Click  button >> text=Add conference paper
     Get Text  .flash-success  ==  Conference paper added successfully.
 
 Deleting a source asks for confirmation
