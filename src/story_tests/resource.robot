@@ -30,6 +30,8 @@ Add Source
         Fill Text  [name="${name}"]  ${value}
     END
     Click  form[method="post"] button
+    # A saved source redirects home. Fails here if the form was not accepted.
+    Get Url  ==  ${HOME_URL}/
 
 Add Tricky Book
     Add Source  book  oberg500
