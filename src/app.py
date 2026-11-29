@@ -5,6 +5,7 @@ from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
 from db_helper import reset_db, seed_db
+from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
     create_reference,
     delete_reference,
@@ -286,28 +287,23 @@ def seed_database():
     return redirect("/")
 
 
-def _get_bibtex_export_content():
-    references = get_references()
-    bibtex_entries = [ref.to_bibtex() for ref in references]
-    return "\n\n".join(bibtex_entries) + "\n"
-
 @app.route("/export")
 def export_bibtex():
-    content = _get_bibtex_export_content()
-    if not content.strip():
+    references = get_references()
+    if not references:
         flash("No sources to export.")
         return redirect("/")
-    return render_template("export.html", bibtex=content)
+    return render_template("export.html", bibtex=references_to_bibtex(references))
 
 
 @app.route("/export/download")
 def download_bibtex():
-    content = _get_bibtex_export_content()
-    if not content.strip():
+    references = get_references()
+    if not references:
         flash("No sources to export.")
         return redirect("/")
     return Response(
-        content,
+        references_to_bibtex(references),
         mimetype="application/x-bibtex",
         headers={"Content-Disposition": "attachment; filename=references.bib"}
     )
