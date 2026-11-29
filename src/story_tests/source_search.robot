@@ -179,48 +179,42 @@ An empty result shows a no matching sources message
 
 *** Keywords ***
 Add filtering source fixtures
-    Go To  ${HOME_URL}/new_book
-    Fill Text  [name="author"]     Mira AuthorNorth
-    Fill Text  [name="title"]      FilterBookAlpha
-    Fill Text  [name="publisher"]  FilterPressAlpha
-    Fill Text  [name="year"]       2031
-    Click  button >> text=Add book
+    Add Source  book  north2031
+    ...  author=Mira AuthorNorth
+    ...  title=FilterBookAlpha
+    ...  publisher=FilterPressAlpha
+    ...  year=2031
 
-    Go To  ${HOME_URL}/new_article
-    Fill Text  [name="author"]   Niko AuthorSouth
-    Fill Text  [name="title"]    FilterArticleBeta
-    Fill Text  [name="journal"]  FilterJournalBeta
-    Fill Text  [name="year"]     2032
-    Fill Text  [name="volume"]   FilterVolumeBeta42
-    Fill Text  [name="number"]   FilterIssueBeta7
-    Fill Text  [name="pages"]    FilterArticlePages101-109
-    Click  button >> text=Add article
+    Add Source  article  south2032
+    ...  author=Niko AuthorSouth
+    ...  title=FilterArticleBeta
+    ...  journal=FilterJournalBeta
+    ...  year=2032
+    ...  volume=FilterVolumeBeta42
+    ...  number=FilterIssueBeta7
+    ...  pages=FilterArticlePages101-109
 
-    Go To  ${HOME_URL}/new_inproceedings
-    Fill Text  [name="author"]     Oona AuthorWest
-    Fill Text  [name="title"]      FilterPaperGamma
-    Fill Text  [name="booktitle"]  FilterMeetingGamma
-    Fill Text  [name="year"]       2033
-    Click  css=form[action*="inproceedings"] button[type="submit"]
+    Add Source  inproceedings  west2033
+    ...  author=Oona AuthorWest
+    ...  title=FilterPaperGamma
+    ...  booktitle=FilterMeetingGamma
+    ...  year=2033
 
 Add combined filter fixtures
-    Go To  ${HOME_URL}/new_book
-    Fill Text  [name="author"]     FilterSharedAuthor
-    Fill Text  [name="title"]      FilterAndMatch
-    Fill Text  [name="publisher"]  FilterAndPublisher
-    Fill Text  [name="year"]       2041
-    Click  button >> text=Add book
+    Add Source  book  match2041
+    ...  author=FilterSharedAuthor
+    ...  title=FilterAndMatch
+    ...  publisher=FilterAndPublisher
+    ...  year=2041
 
-    Go To  ${HOME_URL}/new_article
-    Fill Text  [name="author"]   FilterSharedAuthor
-    Fill Text  [name="title"]    FilterAndWrongYear
-    Fill Text  [name="journal"]  FilterAndJournal
-    Fill Text  [name="year"]     2042
-    Click  button >> text=Add article
+    Add Source  article  wrongyear2042
+    ...  author=FilterSharedAuthor
+    ...  title=FilterAndWrongYear
+    ...  journal=FilterAndJournal
+    ...  year=2042
 
-    Go To  ${HOME_URL}/new_inproceedings
-    Fill Text  [name="author"]     FilterOtherAuthor
-    Fill Text  [name="title"]      FilterAndWrongAuthor
-    Fill Text  [name="booktitle"]  FilterAndConference
-    Fill Text  [name="year"]       2041
-    Click  css=form[action*="inproceedings"] button[type="submit"]
+    Add Source  inproceedings  wrongauthor2041
+    ...  author=FilterOtherAuthor
+    ...  title=FilterAndWrongAuthor
+    ...  booktitle=FilterAndConference
+    ...  year=2041
