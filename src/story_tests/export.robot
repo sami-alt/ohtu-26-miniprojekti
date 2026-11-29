@@ -169,6 +169,44 @@ Export after a search contains only the search results
     Should Contain  ${content}  @book{martin08,
     Should Not Contain  ${content}  hunt99
 
+Export page tells how many sources are exported
+    Add Tricky Book
+    Go To  ${HOME_URL}/export
+    Get Text  id=export-summary  ==  1 source
+
+Export after a search tells how many of all sources are exported
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
+    Add Source  book  hunt99
+    ...  author=Andrew Hunt
+    ...  title=The Pragmatic Programmer
+    ...  publisher=Addison-Wesley
+    ...  year=1999
+    Search Sources By  author  Martin
+    Click  text=Export BibTeX
+    Get Text  id=export-summary  ==  1 of 2 sources, filtered by author: Martin. Export all 2
+
+Export all after a search exports every source
+    Add Source  book  martin08
+    ...  author=Robert C. Martin
+    ...  title=Clean Code
+    ...  publisher=Prentice Hall
+    ...  year=2008
+    Add Source  book  hunt99
+    ...  author=Andrew Hunt
+    ...  title=The Pragmatic Programmer
+    ...  publisher=Addison-Wesley
+    ...  year=1999
+    Search Sources By  author  Martin
+    Click  text=Export BibTeX
+    Click  text=Export all 2
+    ${bibtex}=  Get Property  id=bibtex  value
+    Should Contain  ${bibtex}  @book{martin08,
+    Should Contain  ${bibtex}  @book{hunt99,
+
 Export page combines multiple books into one BibTeX output
     Add Source  book  martin08
     ...  author=Robert C. Martin

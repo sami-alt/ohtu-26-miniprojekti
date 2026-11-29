@@ -33,6 +33,13 @@ def get_references() -> list[Reference]:
         ) for row in db.session.execute(ref_query).fetchall()]
 
 
+def count_references() -> int:
+    """Number of references in the repository."""
+    with db.session.begin():
+        query = text("SELECT COUNT(*) FROM reference_entries")
+        return db.session.execute(query).scalar_one()
+
+
 def get_references_matching(filters: list[tuple[str, str]]) -> list[Reference]:
     """Get references matching every non-empty field/value filter."""
     active_filters = [

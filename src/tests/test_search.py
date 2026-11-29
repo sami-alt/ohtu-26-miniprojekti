@@ -2,7 +2,7 @@ import unittest
 
 from werkzeug.datastructures import MultiDict
 
-from search import filters_from_args, filters_to_args
+from search import filled_filters, filters_from_args, filters_to_args
 
 
 class TestSearchArgs(unittest.TestCase):
@@ -25,3 +25,7 @@ class TestSearchArgs(unittest.TestCase):
 
     def test_no_filters_give_no_args(self):
         self.assertEqual(filters_to_args([]), {"field": [], "value": []})
+
+    def test_filled_filters_drop_empty_pairs_and_strip_spaces(self):
+        filters = [("author", " martin "), ("title", ""), ("", "2008"), ("year", "  ")]
+        self.assertEqual(filled_filters(filters), [("author", "martin")])

@@ -7,6 +7,7 @@ from config import app, test_env
 from db_helper import reset_db, seed_db
 from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
+    count_references,
     create_reference,
     delete_reference,
     get_references,
@@ -17,7 +18,7 @@ from repositories.reference_type_repository import (
     get_reference_type,
     get_reference_types
 )
-from search import filters_from_args, filters_to_args
+from search import filled_filters, filters_from_args, filters_to_args
 
 CITATION_KEY_REGEX = r"[\w\-]+"
 
@@ -351,7 +352,7 @@ def seed_database():
 
 @app.route("/export")
 def export_bibtex():
-    filters = filters_from_args(request.args)
+    filters = filled_filters(filters_from_args(request.args))
     references = get_references_matching(filters)
     if not references:
         flash("No sources to export.")
@@ -360,6 +361,9 @@ def export_bibtex():
         "export.html",
         bibtex=references_to_bibtex(references),
         download_url=url_for("download_bibtex", **filters_to_args(filters)),
+        filters=filters,
+        exported_count=len(references),
+        total_count=count_references(),
     )
 
 

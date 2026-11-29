@@ -132,6 +132,28 @@ class TestExportSearchResults(unittest.TestCase):
         self.assertIn("@article{dijkstra1968,", bibtex)
         self.assertNotIn("martin2008", bibtex)
 
+    def test_export_page_tells_how_many_sources_search_exports(self):
+        page = self.client.get("/export?field=author&value=martin").get_data(as_text=True)
+        self.assertIn("1 of 2 sources,", page)
+        self.assertIn("filtered by author: martin.", page)
+        self.assertIn('<a href="/export">Export all 2</a>', page)
+
+    def test_export_page_without_search_tells_how_many_sources(self):
+        page = self.client.get("/export").get_data(as_text=True)
+        self.assertIn("2 sources", page)
+        self.assertNotIn("filtered by", page)
+        self.assertNotIn("Export all", page)
+
+    def test_export_page_ignores_empty_search_fields(self):
+        page = self.client.get("/export?field=author&value=+").get_data(as_text=True)
+        self.assertNotIn("filtered by", page)
+        self.assertIn('href="/export/download"', page)
+
+    def test_export_page_hides_export_all_when_search_matches_everything(self):
+        page = self.client.get("/export?field=author&value=e").get_data(as_text=True)
+        self.assertIn("2 of 2 sources,", page)
+        self.assertNotIn("Export all", page)
+
     def test_export_without_search_results_returns_to_search(self):
         res = self.client.get("/export?field=author&value=nobody", follow_redirects=True)
         self.assertEqual(res.request.full_path, "/?field=author&value=nobody")
