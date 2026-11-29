@@ -1,6 +1,6 @@
 import re
 
-from flask import Response, abort, flash, jsonify, redirect, render_template, request
+from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
@@ -17,6 +17,7 @@ from repositories.reference_type_repository import (
     get_reference_type,
     get_reference_types
 )
+from search import filters_from_args, filters_to_args
 
 CITATION_KEY_REGEX = r"[\w\-]+"
 
@@ -190,10 +191,7 @@ def index():
 
     filters = [
         {"field": field, "value": value}
-        for field, value in zip(
-            request.args.getlist("field"),
-            request.args.getlist("value"),
-        )
+        for field, value in filters_from_args(request.args)
     ]
     if request.args.get("action") == "add":
         filters.append({"field": "author", "value": ""})
@@ -213,6 +211,7 @@ def index():
         filters=filters,
         search_fields=SEARCH_FIELDS,
         no_matching_sources=bool(active_filters) and has_sources and not references,
+        export_url=url_for("export_bibtex", **filters_to_args(active_filters)),
     )
 
 
@@ -224,10 +223,7 @@ def search_references():
         if field not in ("field", "value")
         for value in values
     ]
-    filters.extend(zip(
-        request.args.getlist("field"),
-        request.args.getlist("value"),
-    ))
+    filters.extend(filters_from_args(request.args))
     references = get_references_matching(filters)
     return jsonify({
         "references": [
@@ -355,19 +351,25 @@ def seed_database():
 
 @app.route("/export")
 def export_bibtex():
-    references = get_references()
+    filters = filters_from_args(request.args)
+    references = get_references_matching(filters)
     if not references:
         flash("No sources to export.")
-        return redirect("/")
-    return render_template("export.html", bibtex=references_to_bibtex(references))
+        return redirect(url_for("index", **filters_to_args(filters)))
+    return render_template(
+        "export.html",
+        bibtex=references_to_bibtex(references),
+        download_url=url_for("download_bibtex", **filters_to_args(filters)),
+    )
 
 
 @app.route("/export/download")
 def download_bibtex():
-    references = get_references()
+    filters = filters_from_args(request.args)
+    references = get_references_matching(filters)
     if not references:
         flash("No sources to export.")
-        return redirect("/")
+        return redirect(url_for("index", **filters_to_args(filters)))
     return Response(
         references_to_bibtex(references),
         mimetype="application/x-bibtex",
