@@ -119,6 +119,24 @@ Export page downloads a bib file
     ${content}=  Get File  ${file.saveAs}
     BibTeX Should Contain Tricky Book  ${content}
 
+Export after a search contains only the search results
+    Add Source  book  martin08  author=Robert C. Martin  title=Clean Code  publisher=Prentice Hall  year=2008
+    Add Source  book  hunt99  author=Andrew Hunt  title=The Pragmatic Programmer  publisher=Addison-Wesley  year=1999
+    Go To  ${HOME_URL}
+    Select Options By  select[name="field"]  value  author
+    Fill Text  input[name="value"]  Martin
+    Click  text=Search
+    Click  text=Export BibTeX
+    ${bibtex}=  Get Property  id=bibtex  value
+    Should Contain  ${bibtex}  @book{martin08,
+    Should Not Contain  ${bibtex}  hunt99
+    ${download}=  Promise To Wait For Download  ${OUTPUT DIR}/references.bib
+    Click  text=Download .bib file
+    ${file}=  Wait For  ${download}
+    ${content}=  Get File  ${file.saveAs}
+    Should Contain  ${content}  @book{martin08,
+    Should Not Contain  ${content}  hunt99
+
 Export page combines multiple books into one BibTeX output
     Add Source  book  martin08  author=Robert C. Martin  title=Clean Code  publisher=Prentice Hall  year=2008
     Add Source  book  hunt99  author=Andrew Hunt  title=The Pragmatic Programmer  publisher=Addison-Wesley  year=1999
