@@ -45,19 +45,26 @@ class TestReferenceRepository(unittest.TestCase):
         ),
     ]
 
-    def get_one(self):
+    def test_get_one(self):
         with app.app_context():
             for ref in self.test_refs:
                 refrep.add_reference(ref)
             res = refrep.get_reference(self.test_refs[0].citation_key)
             self.assertEqual(res, self.test_refs[0])
 
-    def get_all(self):
+    def test_get_all(self):
         with app.app_context():
             for ref in self.test_refs:
                 refrep.add_reference(ref)
             res = refrep.get_references()
             self.assertSequenceEqual(res, self.test_refs)
+
+    def test_count(self):
+        with app.app_context():
+            self.assertEqual(refrep.count_references(), 0)
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            self.assertEqual(refrep.count_references(), len(self.test_refs))
 
     def test_empty_get(self):
         with app.app_context():

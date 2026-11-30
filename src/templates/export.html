@@ -1,0 +1,48 @@
+{% extends "layout.html" %}
+
+{% block title %}
+Export BibTeX
+{% endblock %}
+
+{% block body %}
+
+<h2>Export BibTeX</h2>
+
+<p id="export-summary" class="muted">
+  {% if filters %}
+    {{ exported_count }} of {{ total_count }} {{ "source" if total_count == 1 else "sources" }},
+    filtered by {% for field, value in filters %}{{ field }}: {{ value }}{{ ", " if not loop.last }}{% endfor %}.
+    {% if exported_count < total_count %}
+      <a href="{{ url_for('export_bibtex') }}">Export all {{ total_count }}</a>
+    {% endif %}
+  {% else %}
+    {{ exported_count }} {{ "source" if exported_count == 1 else "sources" }}
+  {% endif %}
+</p>
+
+<button type="button" id="copy">Copy to clipboard</button>
+<a class="button" href="{{ download_url }}">Download .bib file</a>
+<span id="copy-status" class="muted" role="status"></span>
+
+<label for="bibtex">BibTeX</label>
+<textarea id="bibtex" class="bibtex" rows="30" readonly>{{ bibtex }}</textarea>
+
+<script>
+  const bibtex = document.getElementById("bibtex");
+  const copyStatus = document.getElementById("copy-status");
+
+  // Clicking the text selects all of it, so Ctrl+C copies everything
+  bibtex.addEventListener("focus", () => bibtex.select());
+
+  document.getElementById("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(bibtex.value);
+      copyStatus.textContent = "Copied!";
+    } catch {
+      bibtex.select();
+      copyStatus.textContent = "Copy failed, press Ctrl+C instead.";
+    }
+  });
+</script>
+
+{% endblock %}

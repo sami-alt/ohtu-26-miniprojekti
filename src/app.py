@@ -1,15 +1,26 @@
-from flask import abort, flash, jsonify, redirect, render_template, request
+import re
+
+from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
+from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
 from db_helper import reset_db, seed_db
-from repositories.article_repository import add_article
-from repositories.book_repositories import add_book_reference
-from repositories.inproceedings_repository import add_inproceedings_reference
+from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
+    count_references,
+    create_reference,
     delete_reference,
     get_references,
+    get_references_matching,
     update_reference,
 )
+from repositories.reference_type_repository import (
+    get_reference_type,
+    get_reference_types
+)
+from search import filled_filters, filters_from_args, filters_to_args
+
+CITATION_KEY_REGEX = r"[\w\-]+"
 
 from repositories.tag_repository import (
     add_tag_to_reference,
@@ -21,7 +32,7 @@ SOURCE_TYPES = {
         "label": "Book",
         "title": "Add a book",
         "page_title": "Add book",
-        "action": "/create_book",
+        "action": "/create_source/book",
         "submit_label": "Add book",
         "fields": [
             {
@@ -54,7 +65,7 @@ SOURCE_TYPES = {
         "label": "Journal article",
         "title": "Add a journal article",
         "page_title": "Add a journal article",
-        "action": "/create_article",
+        "action": "/create_source/article",
         "submit_label": "Add article",
         "fields": [
             {
@@ -105,7 +116,7 @@ SOURCE_TYPES = {
         "label": "Conference paper",
         "title": "Add a conference paper",
         "page_title": "Add a conference paper",
-        "action": "/create_inproceedings",
+        "action": "/create_source/inproceedings",
         "submit_label": "Add a conference paper",
         "fields": [
             {
@@ -142,15 +153,27 @@ SOURCE_TYPES = {
     },
 }
 
+SEARCH_FIELDS = [
+    "author",
+    "title",
+    "publisher",
+    "year",
+    "journal",
+    "volume",
+    "number",
+    "pages",
+    "booktitle",
+    "type",
+]
 
-def _render_source_form(source_type=None):
-    source = SOURCE_TYPES.get(source_type)
+
+def _render_source_form(source_type_name=""):
+    source_type = get_reference_type(source_type_name)
     return render_template(
         "new_source.html",
-        source=source,
         source_type=source_type,
-        source_types=SOURCE_TYPES,
-        page_title=source["page_title"] if source else "Add source",
+        source_types=get_reference_types(),
+        CITATION_KEY_REGEX=CITATION_KEY_REGEX
     )
 
 
@@ -169,8 +192,55 @@ def _render_modify_source_form(source_type=None, citation_key=None, reference=No
 
 @app.route("/")
 def index():
-    references = get_references()
-    return render_template("index.html", references=references)
+    if request.args.get("action") == "clear":
+        return redirect("/")
+
+    filters = [
+        {"field": field, "value": value}
+        for field, value in filters_from_args(request.args)
+    ]
+    if request.args.get("action") == "add":
+        filters.append({"field": "author", "value": ""})
+    if not filters:
+        filters.append({"field": "author", "value": ""})
+
+    active_filters = [
+        (item["field"], item["value"])
+        for item in filters
+        if item["field"].strip() and item["value"].strip()
+    ]
+    references = get_references_matching(active_filters)
+    has_sources = bool(references) or bool(get_references())
+    return render_template(
+        "index.html",
+        references=references,
+        filters=filters,
+        search_fields=SEARCH_FIELDS,
+        no_matching_sources=bool(active_filters) and has_sources and not references,
+        export_url=url_for("export_bibtex", **filters_to_args(active_filters)),
+    )
+
+
+@app.route("/api/references", methods=["GET"])
+def search_references():
+    filters = [
+        (field, value)
+        for field, values in request.args.lists()
+        if field not in ("field", "value")
+        for value in values
+    ]
+    filters.extend(filters_from_args(request.args))
+    references = get_references_matching(filters)
+    return jsonify({
+        "references": [
+            {
+                "type": reference.type,
+                "citation_key": reference.citation_key,
+                "fields": reference.fields,
+            }
+            for reference in references
+        ],
+    })
 
 
 @app.route("/new_source", methods=["GET"])
@@ -181,74 +251,37 @@ def choose_source_type():
     return _render_source_form(source_type)
 
 
-@app.route("/new_inproceedings")
-def new_inproceedings():
-    return _render_source_form("inproceedings")
+@app.route("/create_source/<source_type>", methods=["POST"])
+def create_source(source_type: str):
+    ref_type = get_reference_type(source_type)
+    if not ref_type:
+        abort(404)
 
+    citation_key = request.form.get("citation_key")
+    if not citation_key \
+    or not re.fullmatch(CITATION_KEY_REGEX, citation_key):
+        abort(400)
 
-@app.route("/create_inproceedings", methods=["POST"])
-def add_inproceedings_to_references():
-    author = request.form.get("author", "").strip()
-    title = request.form.get("title", "").strip()
-    booktitle = request.form.get("booktitle", "").strip()
-    year = request.form.get("year", "").strip()
-    pages = request.form.get("pages", "").strip()
-
-    try:
-        if not author or not title or not booktitle or not year:
-            raise ValueError(
-                "Author, title, conference proceedings title, and year " \
-                "are required."
-            )
-        int(year)
-        add_inproceedings_reference(author, title, booktitle, year, pages)
-        return redirect("/")
-    except Exception as error:  # pylint: disable=broad-exception-caught
-        flash(str(error))
-        return redirect("/new_inproceedings")
-
-
-@app.route("/new_book")
-def new_book():
-    return _render_source_form("book")
-
-
-@app.route("/create_book", methods=["POST"])
-def add_book_to_references():
-    author = request.form.get("author")
-    title = request.form.get("title")
-    publisher = request.form.get("publisher")
-    year = request.form.get("year")
+    field_names = ref_type.required_fields + ref_type.optional_fields
+    fields = {}
+    for field_name in field_names:
+        value = request.form.get(field_name)
+        if value:
+            fields[field_name] = value
 
     try:
-        add_book_reference(author, title, publisher, year)
-        return redirect("/")
-    except Exception as error:  # pylint: disable=broad-exception-caught
-        flash(str(error))
-        return redirect("/new_book")
+        create_reference(source_type, citation_key, fields)
+    except DBAPIError:
+        flash("An entry with this citation key already exists!")
+        return redirect("/new_source")
+
+    flash(f"{ref_type.get_display_name().capitalize()} added successfully.", "success")
+    return redirect("/")
 
 
-@app.route("/new_article")
-def new_article():
-    return _render_source_form("article")
-
-
-@app.route("/create_article", methods=["POST"])
-def add_article_to_references():
-    author = request.form.get("author")
-    title = request.form.get("title")
-    journal = request.form.get("journal")
-    year = request.form.get("year")
-    volume = request.form.get("volume") or None
-    number = request.form.get("number") or None
-    pages = request.form.get("pages") or None
-
-    try:
-        add_article(title, author, year, journal, volume, number, pages)
-        return redirect("/")
-    except Exception as error:  # pylint: disable=broad-exception-caught
-        flash(str(error))
-        return redirect("/new_article")
+@app.route("/new_<source_type>")
+def new_anything(source_type: str):
+    return redirect(f"/new_source?type={source_type}")
 
 
 @app.route("/modify_reference_by_citation_key/<citation_key>", methods=["POST"])
@@ -351,6 +384,37 @@ def delete_tag_from_reference(citation_key):
     except Exception as error:  # pylint: disable=broad-exception-caught
         flash(str(error))
         return redirect("/")
+
+@app.route("/export")
+def export_bibtex():
+    filters = filled_filters(filters_from_args(request.args))
+    references = get_references_matching(filters)
+    if not references:
+        flash("No sources to export.")
+        return redirect(url_for("index", **filters_to_args(filters)))
+    return render_template(
+        "export.html",
+        bibtex=references_to_bibtex(references),
+        download_url=url_for("download_bibtex", **filters_to_args(filters)),
+        filters=filters,
+        exported_count=len(references),
+        total_count=count_references(),
+    )
+
+
+@app.route("/export/download")
+def download_bibtex():
+    filters = filters_from_args(request.args)
+    references = get_references_matching(filters)
+    if not references:
+        flash("No sources to export.")
+        return redirect(url_for("index", **filters_to_args(filters)))
+    return Response(
+        references_to_bibtex(references),
+        mimetype="application/x-bibtex",
+        headers={"Content-Disposition": "attachment; filename=references.bib"}
+    )
+
 
 # testausta varten oleva reitti
 if test_env:
