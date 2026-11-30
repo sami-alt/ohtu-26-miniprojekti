@@ -10,3 +10,8 @@ CREATE TABLE reference_fields (
 
   UNIQUE (reference_key, name)
 );
+
+CREATE TABLE tag_entries (
+  reference_key TEXT REFERENCES reference_entries(citation_key) ON DELETE CASCADE ON UPDATE CASCADE,
+  tag_name TEXT NOT NULL UNIQUE
+);

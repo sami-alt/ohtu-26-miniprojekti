@@ -17,6 +17,22 @@
           <dd>{{ value }}</dd>
         {% endfor %}
       </dl>
+      {% if reference.tags %}
+        <ul class="tag-list">
+          {% for tag in reference.tags %}
+            <li>
+              <span class="tag">{{ tag }}</span>
+              <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post" 
+              onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
+                <input type="hidden" name="tag_name" value="{{ tag }}">
+                <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No tags</p>
+      {% endif %}
       <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
       <dialog id="add_tag_{{ loop.index }}">
         <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
