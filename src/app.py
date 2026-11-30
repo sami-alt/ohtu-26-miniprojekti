@@ -18,14 +18,13 @@ from repositories.reference_type_repository import (
     get_reference_type,
     get_reference_types
 )
-from search import filled_filters, filters_from_args, filters_to_args
-
-CITATION_KEY_REGEX = r"[\w\-]+"
-
 from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
 )
+from search import filled_filters, filters_from_args, filters_to_args
+
+CITATION_KEY_REGEX = r"[\w\-]+"
 
 SOURCE_TYPES = {
     "book": {
@@ -379,7 +378,11 @@ def delete_tag_from_reference(citation_key):
 
     try:
         delete_tag_record(citation_key, tag_name)
-        flash(f"Tag '{tag_name}' deleted from reference with citation key: {citation_key}", "success")
+        flash(
+            f"Tag '{tag_name}' deleted from reference with citation key: "
+            f"{citation_key}",
+            "success",
+        )
         return redirect("/")
     except Exception as error:  # pylint: disable=broad-exception-caught
         flash(str(error))
