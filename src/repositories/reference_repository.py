@@ -2,7 +2,7 @@ from sqlalchemy import text
 
 from config import db
 from entities.reference import Reference
-
+import repositories.tag_repository as tagrep
 
 def get_reference(citation_key: str) -> Reference | None:
     """Get a reference from the repository."""
@@ -17,6 +17,7 @@ def get_reference(citation_key: str) -> Reference | None:
         return Reference(
             type=row[0],
             citation_key=citation_key,
+            tags=[tag.tag_name for tag in tagrep.get_tags_for_reference(citation_key)],
             fields=_get_fields(citation_key)
         )
 
@@ -29,7 +30,8 @@ def get_references() -> list[Reference]:
         return [Reference(
             type=row[0],
             citation_key=row[1],
-            fields=_get_fields(row[1])
+            fields=_get_fields(row[1]),
+            tags=[tag.tag_name for tag in tagrep.get_tags_for_reference(row[1])]
         ) for row in db.session.execute(ref_query).fetchall()]
 
 
@@ -75,7 +77,8 @@ def get_references_by_type(ref_type: str) -> list[Reference]:
         return [Reference(
             type=ref_type,
             citation_key=row[0],
-            fields=_get_fields(row[0])
+            fields=_get_fields(row[0]),
+            tags=[tag.tag_name for tag in tagrep.get_tags_for_reference(row[0])]
         ) for row in res.fetchall()]
 
 

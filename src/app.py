@@ -20,6 +20,10 @@ from repositories.reference_type_repository import (
     get_reference_type,
     get_reference_types
 )
+from repositories.tag_repository import (
+    add_tag_to_reference,
+    delete_tag_from_reference as delete_tag_record,
+)
 from search import filled_filters, filters_from_args, filters_to_args
 
 CITATION_KEY_REGEX = r"[\w\-]+"
@@ -210,6 +214,39 @@ def seed_database():
     seed_db()
     return redirect("/")
 
+@app.route("/add_tag_to_reference/<citation_key>", methods=["POST"])
+def add_tag_to_reference_by_citation(citation_key):
+    try:
+        tag = request.form.get("tag", "").strip()
+        if not tag:
+            flash("Tag cannot be empty.")
+            return redirect("/")
+
+        add_tag_to_reference(citation_key, tag)
+        flash(f"Tag '{tag}' added to reference with citation key: {citation_key}", "success")
+        return redirect("/")
+    except Exception as error:  # pylint: disable=broad-exception-caught
+        flash(str(error))
+        return redirect("/")
+
+@app.route("/delete_tag_from_reference/<citation_key>", methods=["POST"])
+def delete_tag_from_reference(citation_key):
+    tag_name = request.form.get("tag_name", "")
+    if not tag_name:
+        flash("Tag name is required.")
+        return redirect("/")
+
+    try:
+        delete_tag_record(citation_key, tag_name)
+        flash(
+            f"Tag '{tag_name}' deleted from reference with citation key: "
+            f"{citation_key}",
+            "success",
+        )
+        return redirect("/")
+    except Exception as error:  # pylint: disable=broad-exception-caught
+        flash(str(error))
+        return redirect("/")
 
 @app.route("/export")
 def export_bibtex():

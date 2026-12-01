@@ -1,6 +1,7 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
+from entities.tag import Tag
 # Characters that break .bib file unless escaped. Braces + backslashes
 # left alone in case user wants to use LaTeX like {NASA} or {\"o}.
 LATEX_SPECIAL = re.compile(r"(?<!\\)([&%$#_])")
@@ -15,6 +16,7 @@ class Reference:
     type: str
     citation_key: str
     fields: dict[str, str]
+    tags: list[Tag] = field(default_factory=list)
 
     def __str__(self):
         fields_str = ", ".join(
