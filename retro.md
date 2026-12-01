@@ -62,3 +62,34 @@
 1. ei puoli tunta ennen asiakastapaamiseta mergekonflikteja/juttuja.
 2. Linkit/webhookit discord kommunikaatiossa.
 3. Ei rikota tietokantaa; muistetaan sen resetointi/ylläpito klusterilla, esim. erillisenä taskina.
+
+## Retro. 3
+
+### Edellisen retron parantumiset
+- Discord webhook toiminnassa
+- Ei tietokantaa rikki
+- Ei merge konflikteja 30 min ennen asiakastapaamista
+
+### Glad
+
+- Ei ryhmänvälisiä koflikteja vieläkään.
+- Korkea velositeetti
+- Sovellukset tila on hyvä.
+
+### Sad
+
+- Ei pistetty sprinttin arviointi vaatimuksia backlogille
+- Ärsyttäviä bugeja robot testauksen yhteydessä
+- Ei varattu riittävän huonetta retrospektiiviin
+
+### Mad
+
+- -0.5 pistettä asiakastapaamisessa.
+- Laura sairastui mad @ virukset ja bakteerit
+- Githubissa palvelut alhaalla (vähä)
+
+## Kolme parrannus kohdetta
+- Varataan työtilat varattu hyvissä ajoin
+- Pistetysvaatimukset backlogille
+- Harjoitellaan demotilaisuutta varten
+
