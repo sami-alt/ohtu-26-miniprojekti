@@ -10,3 +10,17 @@ optional = ["volume", "number", "series", "address", "month", "note"]
 required = ["author", "title", "booktitle", "year"]
 optional = ["pages"]
 display_name = "conference paper"
+
+[mastersthesis]
+required = ["author", "title", "school", "year"]
+optional = ["type", "address", "month", "note"]
+display_name = "master's thesis"
+
+[misc]
+required = []
+optional = ["author", "title", "howpublished", "month", "year", "note"]
+
+[techreport]
+required = ["author", "title", "institution", "year"]
+optional = ["type", "number", "address", "month", "note"]
+display_name = "technical report"
