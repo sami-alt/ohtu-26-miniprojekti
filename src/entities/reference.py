@@ -16,7 +16,7 @@ class Reference:
     type: str
     citation_key: str
     fields: dict[str, str]
-    tags: list[Tag] = field(default_factory=list)
+    tags: list[str] = field(default_factory=list)
 
     def __str__(self):
         fields_str = ", ".join(
