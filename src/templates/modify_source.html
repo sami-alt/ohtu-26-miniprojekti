@@ -1,24 +1,27 @@
 {% extends "layout.html" %}
 
 {% block title %}
-{{ page_title }}
+Modify 
 {% endblock %}
 
 {% block body %}
 
-<h2>Modify Source</h2>
+<h2>Modify {{ reference_type.get_display_name() }}</h2>
 
-{% if source %}
-  <form method="post" action="/modify_reference/{{ citation_key }}">
-    {% for field in source.fields %}
-      <label for="{{ field.name }}">{{ field.label }}</label>
-      <input type="{{ field.type }}" id="{{ field.name }}" name="{{ field.name }}" value="{{ reference.fields.get(field.name) or '' }}"{% if field.required %} required{% endif %}>
+{% if reference %}
+  <form method="post" action="/modify_reference/{{ reference.citation_key }}">
+    {% for name in reference_type.required_fields %}
+      <label for="{{ name }}">{{ name.capitalize() }}</label>
+      <input type="text" id="{{ name }}" name="{{ name }}" value="{{ reference.fields.get(name) or '' }}" required>
+      <br>
+    {% endfor %}
+    {% for name in reference_type.optional_fields %}
+      <label for="{{ name }}">{{ name.capitalize() }}</label>
+      <input type="text" id="{{ name }}" name="{{ name }}" value="{{ reference.fields.get(name) or '' }}">
       <br>
     {% endfor %}
     <button type="submit" value="modify">Modify</button>
   </form>
-
-
 {% endif %}
 
 {% endblock %}

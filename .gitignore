@@ -19,3 +19,4 @@ opencode.json
 /.vscode/settings.json
 .coverage
 htmlcov/
+references.bib

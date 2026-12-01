@@ -1,9 +1,12 @@
 {% extends "layout.html" %} {% block title %} Reference app {% endblock %} {% block
    body %}
    
-<h2>References</h2>
+<div class="page-heading">
+  <h2>References</h2>
+  <a class="button" href="{{ export_url }}">Export BibTeX</a>
+</div>
 
-<form action="/" method="get">
+<form class="search" action="/" method="get">
   {% for filter in filters %}
     <div class="filter">
       <label>
@@ -21,8 +24,8 @@
     </div>
   {% endfor %}
   <button type="submit" name="action" value="search">Search</button>
-  <button type="submit" name="action" value="add">Add filter</button>
-  <button type="submit" name="action" value="clear">Clear filters</button>
+  <button class="secondary" type="submit" name="action" value="add">Add filter</button>
+  <button class="secondary" type="submit" name="action" value="clear">Clear filters</button>
 </form>
 
 {% if references %}
@@ -39,6 +42,34 @@
           <dd>{{ value }}</dd>
         {% endfor %}
       </dl>
+      {% if reference.tags %}
+        <ul class="tag-list">
+          {% for tag in reference.tags %}
+            <li>
+              <span class="tag">{{ tag }}</span>
+              <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post" 
+              onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
+                <input type="hidden" name="tag_name" value="{{ tag }}">
+                <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No tags</p>
+      {% endif %}
+      <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
+      <dialog id="add_tag_{{ loop.index }}">
+        <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
+          <label for="tag_{{ loop.index }}">Tag:</label>
+          <input type="text" id="tag_{{ loop.index }}" name="tag">
+          <button type="submit" formmethod="dialog">Cancel</button>
+          <button id="confirm" type="submit" value="default">Add</button>
+          <menu>
+          </menu>
+        </form>
+
+      </dialog>
       <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
         <button type="submit">Modify</button>
       </form>

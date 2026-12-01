@@ -1,5 +1,7 @@
 ## Ohtu miniprojekti
 
+[![CI](https://github.com/sami-alt/ohtu-26-miniprojekti/actions/workflows/ci.yaml/badge.svg?branch=main)](https://github.com/sami-alt/ohtu-26-miniprojekti/actions/workflows/ci.yaml?query=branch%3Amain)
+
 [pelisaannot.md](pelisaannot.md)
 
 [Backlog](https://github.com/users/sami-alt/projects/2/views/1)
