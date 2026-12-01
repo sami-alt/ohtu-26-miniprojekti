@@ -28,7 +28,11 @@ jobs:
       - name: Lint
         run: uv run pylint src
       - name: Run unit tests
-        run: uv run pytest src/tests
+        run: uv run coverage run -m pytest src/tests
+      - name: Coverage report
+        run: |
+          uv run coverage report
+          uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
       - name: Install Playwright browser
         run: uv run rfbrowser install --with-deps chromium
       - name: Run robot tests
