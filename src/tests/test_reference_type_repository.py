@@ -1,3 +1,4 @@
+from itertools import chain
 import unittest
 
 from config import app
@@ -25,3 +26,9 @@ class TestReferenceRepository(unittest.TestCase):
             self.assertEqual(typ.name, "article")
             self.assertTrue(len(typ.required_fields))
             self.assertTrue(len(typ.optional_fields))
+
+    def test_get_field_types(self):
+        with app.app_context():
+            field_types = reftyrep.get_field_types()
+            comp = set(chain.from_iterable((rt.fields for rt in reftyrep.get_reference_types())))
+            self.assertCountEqual(field_types, comp)
