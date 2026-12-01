@@ -107,6 +107,7 @@ Added source is shown in the listing
     [Arguments]  ${source_type}  &{fields}
     Reset Database
     Go To  ${HOME_URL}/new_source?type=${source_type}
+    Fill Text  form[method="post"] [name="citation_key"]  story62-${source_type}
     FOR  ${name}  ${value}  IN  &{fields}
         Fill Text  form[method="post"] [name="${name}"]  ${value}
     END

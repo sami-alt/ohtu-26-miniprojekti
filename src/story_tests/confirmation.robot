@@ -7,6 +7,7 @@ Test Setup       Reset Database
 *** Test Cases ***
 Successful book addition shows a confirmation message
     Go To  ${HOME_URL}/new_book
+    Fill Text  [name="citation_key"]  confirmation-book
     Fill Text  [name="author"]     Ada Lovelace
     Fill Text  [name="title"]      A book
     Fill Text  [name="publisher"]  Publisher
@@ -16,6 +17,7 @@ Successful book addition shows a confirmation message
 
 Successful article addition shows a confirmation message
     Go To  ${HOME_URL}/new_article
+    Fill Text  [name="citation_key"]  confirmation-article
     Fill Text  [name="author"]   Grace Hopper
     Fill Text  [name="title"]    An article
     Fill Text  [name="journal"]  Journal
@@ -25,6 +27,7 @@ Successful article addition shows a confirmation message
 
 Successful conference paper addition shows a confirmation message
     Go To  ${HOME_URL}/new_inproceedings
+    Fill Text  [name="citation_key"]  confirmation-paper
     Fill Text  [name="author"]     Alan Turing
     Fill Text  [name="title"]      A paper
     Fill Text  [name="booktitle"]  Proceedings
@@ -34,6 +37,7 @@ Successful conference paper addition shows a confirmation message
 
 Deleting a source asks for confirmation
     Go To  ${HOME_URL}/new_book
+    Fill Text  [name="citation_key"]  confirmation-delete
     Fill Text  [name="author"]     Ada Lovelace
     Fill Text  [name="title"]      A book to delete
     Fill Text  [name="publisher"]  Publisher
