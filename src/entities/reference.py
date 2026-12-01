@@ -1,7 +1,6 @@
 import re
 from dataclasses import dataclass, field
 
-from entities.tag import Tag
 # Characters that break .bib file unless escaped. Braces + backslashes
 # left alone in case user wants to use LaTeX like {NASA} or {\"o}.
 LATEX_SPECIAL = re.compile(r"(?<!\\)([&%$#_])")
