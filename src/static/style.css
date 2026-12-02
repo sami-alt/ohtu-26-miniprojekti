@@ -1,15 +1,19 @@
 :root {
   color-scheme: only light;
-  --canvas: #e4efff;
+  --canvas: #dcedff;
+  --page-illustration: url("light-daylight-background.jpg");
   --paper: #ffffff;
-  --text: #1d2735;
-  --muted: #525f72;
-  --line: #ccdcf0;
+  --text: #18365c;
+  --muted: #465f80;
+  --line: #c5d9f1;
   --accent: #20549b;
+  --brand-icon-background: linear-gradient(145deg, #3976c1, var(--accent));
   --error: #8b1a1a;
   --success: #176b36;
-  --tag-background: #e1eeff;
-  --search-background: #eef5ff;
+  --tag-background: #dcecff;
+  --search-background: #e6f1ff;
+  --reference-background: linear-gradient(160deg, #eaf4ff, var(--paper) 78%);
+  --reference-shadow: 0 2px 6px rgb(27 55 95 / 0.06);
   --page-shadow: 0 2px 6px rgb(27 55 95 / 0.05), 0 12px 32px rgb(27 55 95 / 0.08);
   --page-width: 56rem;
   --page-gutter: clamp(0.75rem, 4vw, 2rem);
@@ -17,20 +21,28 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #171a20;
-  --paper: #232730;
-  --text: #eceef2;
-  --muted: #b2b9c6;
-  --line: #505968;
-  --accent: #afc8ff;
-  --error: #ffaaaa;
-  --success: #8cd8a3;
-  --tag-background: #303e56;
-  --search-background: var(--canvas);
-  --page-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.06);
+  --canvas: #081325;
+  --page-illustration: url("dark-reference-background.jpg");
+  --paper: #121e33;
+  --text: #d4e5ff;
+  --muted: #aebfd8;
+  --line: #334b6f;
+  --accent: #b4d0ff;
+  --brand-icon-background: linear-gradient(145deg, #4775ad, #234576);
+  --error: #ffb7bd;
+  --success: #a3e6c6;
+  --tag-background: #213a5d;
+  --search-background: #0f192d;
+  --field-background: #0c172a;
+  --field-border: #718caf;
+  --focus-ring: #bde8ff;
+  --reference-background: linear-gradient(160deg, #1a2a45, var(--paper) 65%);
+  --reference-shadow: 0 2px 8px rgb(2 7 16 / 0.3);
+  --page-shadow: 0 8px 32px rgb(2 7 16 / 0.55);
 }
 
 body {
+  isolation: isolate;
   min-height: 100vh;
   margin: 0;
   background-color: var(--canvas);
@@ -38,21 +50,17 @@ body {
   font: 1rem/1.6 system-ui, sans-serif;
 }
 
-:root[data-theme="light"] body {
-  isolation: isolate;
-}
-
-:root[data-theme="light"] body::before {
+body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background: url("light-reference-background.jpg") center bottom / cover no-repeat;
+  background: var(--page-illustration) center bottom / cover no-repeat;
 }
 
 @media (max-aspect-ratio: 1/1) {
-  :root[data-theme="light"] body::before {
+  body::before {
     background-position: left bottom;
   }
 }
@@ -62,9 +70,6 @@ h2,
 h3 {
   font-family: Charter, "Bitstream Charter", Cambria, Georgia, serif;
   letter-spacing: -0.01em;
-}
-
-:root[data-theme="light"] :is(.brand, h2, h3) {
   text-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 18%, transparent);
 }
 
@@ -91,6 +96,22 @@ button,
   margin-bottom: 0.5rem;
   padding: 0.3rem 0.6rem;
   font: inherit;
+}
+
+:root[data-theme="light"] :is(input, select, textarea, dialog) {
+  color: var(--text);
+}
+
+:root[data-theme="dark"] :is(input:not([type="hidden"]), select, textarea) {
+  border: 1px solid var(--field-border);
+  border-radius: 0.35rem;
+  background-color: var(--field-background);
+  color: var(--text);
+}
+
+:root[data-theme="dark"] :focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
 }
 
 button, .button {
@@ -135,6 +156,11 @@ header {
   border-image: linear-gradient(90deg, var(--line), #739bd3, var(--line)) 1;
 }
 
+:root[data-theme="dark"] header {
+  background: linear-gradient(110deg, #152743, var(--search-background));
+  border-image: linear-gradient(90deg, var(--line), #5978a5, var(--line)) 1;
+}
+
 .header-inner,
 main {
   box-sizing: border-box;
@@ -143,7 +169,7 @@ main {
 }
 
 .references-page {
-  --page-width: 64rem;
+  --page-width: 68rem;
 }
 
 .header-inner {
@@ -208,14 +234,11 @@ header :is(a, select):focus-visible {
 }
 
 .brand {
-  font-size: 1.4rem;
-  font-weight: bold;
-}
-
-:root[data-theme="light"] .brand {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
+  font-size: 1.4rem;
+  font-weight: bold;
 
   &::before {
     content: "";
@@ -227,7 +250,7 @@ header :is(a, select):focus-visible {
       linear-gradient(white, white) center 31% / 54% 2px no-repeat,
       linear-gradient(white, white) center / 54% 2px no-repeat,
       linear-gradient(#d5e7ff, #d5e7ff) 35% 69% / 35% 2px no-repeat,
-      linear-gradient(145deg, #3976c1, var(--accent));
+      var(--brand-icon-background);
     box-shadow: 0 2px 5px rgb(32 84 155 / 0.2);
   }
 }
@@ -267,21 +290,23 @@ main > :last-child {
   color: var(--success);
 }
 
+:root[data-theme="dark"] .flashes li {
+  border-radius: 0.45rem;
+  background: color-mix(in srgb, currentColor 16%, var(--paper));
+}
+
 .page-heading {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 0.5rem 1rem;
+  padding-bottom: 0.8rem;
+  background: linear-gradient(90deg, var(--accent) 3rem, var(--line) 3rem) left bottom / 100% 2px no-repeat;
 
   & :is(h2, .button) {
     margin: 0;
   }
-}
-
-:root[data-theme="light"] .page-heading {
-  padding-bottom: 0.8rem;
-  background: linear-gradient(90deg, var(--accent) 3rem, var(--line) 3rem) left bottom / 100% 2px no-repeat;
 }
 
 .search {
@@ -292,6 +317,7 @@ main > :last-child {
   border: 1px solid var(--line);
   border-radius: 0.5rem;
   background: var(--search-background);
+  border-inline-start: 3px solid #82a9de;
   font: 0.9rem/1.4 system-ui, sans-serif;
 
   & :is(input, select, button) {
@@ -311,8 +337,11 @@ main > :last-child {
 }
 
 :root[data-theme="light"] .search {
-  border-inline-start: 3px solid #82a9de;
-  background: linear-gradient(115deg, #f8fbff, var(--search-background) 50%, #e1eeff);
+  background: linear-gradient(115deg, #f1f8ff, var(--search-background) 50%, #d8eaff);
+}
+
+:root[data-theme="dark"] .search {
+  border-inline-start-color: #5978a5;
 }
 
 .filter {
@@ -374,41 +403,57 @@ main > :last-child {
   color: var(--accent);
 }
 
+:root[data-theme="dark"] .tag {
+  border-color: var(--field-border);
+  border-radius: 1rem;
+}
+
+:root[data-theme="dark"] .tag-list {
+  margin-bottom: 0.65rem;
+}
+
+:root[data-theme="dark"] .tag-list li {
+  gap: 0.45rem;
+}
+
+:root[data-theme="dark"] .tag-remove {
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--field-border);
+  background: var(--search-background);
+  line-height: 1.2;
+}
+
+:root[data-theme="dark"] dialog {
+  border: 1px solid var(--field-border);
+  border-radius: 0.65rem;
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: var(--page-shadow);
+}
+
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgb(2 7 16 / 0.72);
+}
+
 .references {
+  display: grid;
+  gap: 0.85rem;
   padding-inline-start: 1.6rem;
 }
 
 .references > li {
-  padding-block: 1rem;
-  border-bottom: 1px solid var(--line);
+  padding: 1rem clamp(0.75rem, 3vw, 1.25rem);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  background: var(--reference-background);
+  box-shadow: var(--reference-shadow);
   overflow-wrap: anywhere;
 }
 
-.references > li:first-child {
-  padding-top: 0;
-}
-
 .references > li::marker {
-  color: var(--muted);
+  color: var(--accent);
+  font-weight: bold;
   font-variant-numeric: tabular-nums;
-}
-
-:root[data-theme="light"] .references {
-  display: grid;
-  gap: 0.85rem;
-
-  & > li {
-    padding: 1rem clamp(0.75rem, 3vw, 1.25rem);
-    border: 1px solid var(--line);
-    border-radius: 0.65rem;
-    background: linear-gradient(160deg, #f3f8ff, var(--paper) 65%);
-    box-shadow: 0 2px 6px rgb(27 55 95 / 0.06);
-  }
-
-  & > li::marker {
-    color: var(--accent);
-    font-weight: bold;
-  }
 }
 
 .references h3 {
@@ -438,6 +483,30 @@ main > :last-child {
 
 .references form {
   display: inline;
+}
+
+.tag-dialog {
+  box-sizing: border-box;
+  width: min(24rem, 100% - 2rem);
+}
+
+.tag-dialog form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.tag-dialog :is(label, input, button) {
+  margin: 0;
+}
+
+.tag-dialog :is(label, input) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+:root[data-theme="dark"] .tag-dialog input:focus-visible {
+  outline-offset: -3px;
 }
 
 .bibtex {
