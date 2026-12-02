@@ -34,15 +34,15 @@
           </ul>
         {% endif %}
       {% endwith %}
+      {% block body %}{% endblock %}
       <dialog id="add_doi_dialog">
-        <form action="/import_doi" method="post">
+        <form action="{{ url_for('import_doi') }}" method="dialog">
           <label for="doi">DOI:</label>
           <input type="text" id="doi" name="doi">
           <button type="submit" formmethod="dialog">Cancel</button>
-          <button type="submit">Add</button>
+          <button type="submit" formmethod="post">Add</button>
         </form>
       </dialog>
-      {% block body %}{% endblock %}
     </main>
   </body>
 </html>
