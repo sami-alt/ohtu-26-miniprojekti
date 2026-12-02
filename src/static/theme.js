@@ -2,8 +2,9 @@
   const root = document.documentElement;
 
   try {
-    if (localStorage.getItem("theme") === "dark") {
-      root.dataset.theme = "dark";
+    const savedTheme = localStorage.getItem("theme");
+    if (["light", "dark", "plum"].includes(savedTheme)) {
+      root.dataset.theme = savedTheme;
     }
   } catch {
     // Keep the default theme when storage is unavailable.

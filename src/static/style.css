@@ -8,6 +8,8 @@
   --line: #c5d9f1;
   --accent: #20549b;
   --brand-icon-background: linear-gradient(145deg, #3976c1, var(--accent));
+  --brand-icon-detail: #d5e7ff;
+  --brand-icon-shadow: rgb(32 84 155 / 0.2);
   --error: #8b1a1a;
   --success: #176b36;
   --tag-background: #dcecff;
@@ -39,6 +41,26 @@
   --reference-background: linear-gradient(160deg, #1a2a45, var(--paper) 65%);
   --reference-shadow: 0 2px 8px rgb(2 7 16 / 0.3);
   --page-shadow: 0 8px 32px rgb(2 7 16 / 0.55);
+}
+
+:root[data-theme="plum"] {
+  --canvas: #e6d9f2;
+  --page-illustration: url("plum-reference-background.jpg");
+  --paper: #fcf8ff;
+  --text: #382741;
+  --muted: #685471;
+  --line: #dfcde7;
+  --accent: #602e60;
+  --brand-icon-background: linear-gradient(145deg, #98679d, var(--accent));
+  --brand-icon-detail: #efdcf7;
+  --brand-icon-shadow: rgb(96 46 96 / 0.24);
+  --tag-background: #f0e2f5;
+  --search-background: #f0e4f6;
+  --field-background: var(--paper);
+  --field-border: #8c7397;
+  --reference-background: linear-gradient(160deg, #f3e8f8, var(--paper) 78%);
+  --reference-shadow: 0 2px 6px rgb(65 31 65 / 0.08);
+  --page-shadow: 0 2px 6px rgb(65 31 65 / 0.07), 0 12px 32px rgb(65 31 65 / 0.15);
 }
 
 body {
@@ -102,7 +124,7 @@ button,
   color: var(--text);
 }
 
-:root[data-theme="dark"] :is(input:not([type="hidden"]), select, textarea) {
+:root:is([data-theme="dark"], [data-theme="plum"]) :is(input:not([type="hidden"]), select, textarea) {
   border: 1px solid var(--field-border);
   border-radius: 0.35rem;
   background-color: var(--field-background);
@@ -111,6 +133,11 @@ button,
 
 :root[data-theme="dark"] :focus-visible {
   outline: 3px solid var(--focus-ring);
+  outline-offset: 3px;
+}
+
+:root[data-theme="plum"] :focus-visible {
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -159,6 +186,11 @@ header {
 :root[data-theme="dark"] header {
   background: linear-gradient(110deg, #152743, var(--search-background));
   border-image: linear-gradient(90deg, var(--line), #5978a5, var(--line)) 1;
+}
+
+:root[data-theme="plum"] header {
+  background: linear-gradient(110deg, var(--paper), var(--search-background));
+  border-image: linear-gradient(90deg, var(--line), var(--field-border), var(--line)) 1;
 }
 
 .header-inner,
@@ -249,9 +281,9 @@ header :is(a, select):focus-visible {
     background:
       linear-gradient(white, white) center 31% / 54% 2px no-repeat,
       linear-gradient(white, white) center / 54% 2px no-repeat,
-      linear-gradient(#d5e7ff, #d5e7ff) 35% 69% / 35% 2px no-repeat,
+      linear-gradient(var(--brand-icon-detail), var(--brand-icon-detail)) 35% 69% / 35% 2px no-repeat,
       var(--brand-icon-background);
-    box-shadow: 0 2px 5px rgb(32 84 155 / 0.2);
+    box-shadow: 0 2px 5px var(--brand-icon-shadow);
   }
 }
 
@@ -344,6 +376,11 @@ main > :last-child {
   border-inline-start-color: #5978a5;
 }
 
+:root[data-theme="plum"] .search {
+  border-inline-start-color: var(--field-border);
+  background: linear-gradient(115deg, var(--paper), var(--search-background));
+}
+
 .filter {
   display: grid;
   grid-template-columns: minmax(6.75rem, 1fr) minmax(0, 2fr);
@@ -423,7 +460,7 @@ main > :last-child {
   line-height: 1.2;
 }
 
-:root[data-theme="dark"] dialog {
+:root:is([data-theme="dark"], [data-theme="plum"]) dialog {
   border: 1px solid var(--field-border);
   border-radius: 0.65rem;
   background: var(--paper);
@@ -433,6 +470,10 @@ main > :last-child {
 
 :root[data-theme="dark"] dialog::backdrop {
   background: rgb(2 7 16 / 0.72);
+}
+
+:root[data-theme="plum"] dialog::backdrop {
+  background: rgb(56 39 65 / 0.32);
 }
 
 .references {
