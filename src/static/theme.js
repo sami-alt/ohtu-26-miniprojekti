@@ -3,7 +3,7 @@
 
   try {
     const savedTheme = localStorage.getItem("theme");
-    if (["light", "dark", "plum"].includes(savedTheme)) {
+    if (["light", "dark", "plum", "forest"].includes(savedTheme)) {
       root.dataset.theme = savedTheme;
     }
   } catch {

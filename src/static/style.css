@@ -63,6 +63,26 @@
   --page-shadow: 0 2px 6px rgb(65 31 65 / 0.07), 0 12px 32px rgb(65 31 65 / 0.15);
 }
 
+:root[data-theme="forest"] {
+  --canvas: #d7e5cd;
+  --page-illustration: url("forest-reference-background.jpg");
+  --paper: #f7fbf3;
+  --text: #243a2c;
+  --muted: #4b6252;
+  --line: #c4d6be;
+  --accent: #24533c;
+  --brand-icon-background: linear-gradient(145deg, #547c53, var(--accent));
+  --brand-icon-detail: #dcebd3;
+  --brand-icon-shadow: rgb(36 83 60 / 0.24);
+  --tag-background: #dcebd5;
+  --search-background: #e7f0e2;
+  --field-background: var(--paper);
+  --field-border: #6b856b;
+  --reference-background: #eff5eb;
+  --reference-shadow: 0 2px 6px rgb(29 63 42 / 0.08);
+  --page-shadow: 0 2px 6px rgb(29 63 42 / 0.08), 0 12px 32px rgb(29 63 42 / 0.16);
+}
+
 body {
   isolation: isolate;
   min-height: 100vh;
@@ -124,7 +144,7 @@ button,
   color: var(--text);
 }
 
-:root:is([data-theme="dark"], [data-theme="plum"]) :is(input:not([type="hidden"]), select, textarea) {
+:root:is([data-theme="dark"], [data-theme="plum"], [data-theme="forest"]) :is(input:not([type="hidden"]), select, textarea) {
   border: 1px solid var(--field-border);
   border-radius: 0.35rem;
   background-color: var(--field-background);
@@ -136,7 +156,7 @@ button,
   outline-offset: 3px;
 }
 
-:root[data-theme="plum"] :focus-visible {
+:root:is([data-theme="plum"], [data-theme="forest"]) :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
@@ -188,7 +208,7 @@ header {
   border-image: linear-gradient(90deg, var(--line), #5978a5, var(--line)) 1;
 }
 
-:root[data-theme="plum"] header {
+:root:is([data-theme="plum"], [data-theme="forest"]) header {
   background: linear-gradient(110deg, var(--paper), var(--search-background));
   border-image: linear-gradient(90deg, var(--line), var(--field-border), var(--line)) 1;
 }
@@ -381,6 +401,10 @@ main > :last-child {
   background: linear-gradient(115deg, var(--paper), var(--search-background));
 }
 
+:root[data-theme="forest"] .search {
+  border-inline-start-color: var(--field-border);
+}
+
 .filter {
   display: grid;
   grid-template-columns: minmax(6.75rem, 1fr) minmax(0, 2fr);
@@ -393,6 +417,17 @@ main > :last-child {
     margin: 0;
     font-weight: 600;
   }
+}
+
+@media (max-width: 24rem) {
+  :root[data-theme="forest"] .filter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+:root[data-theme="forest"] main :is(input, select, textarea) {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .search-actions {
@@ -460,7 +495,7 @@ main > :last-child {
   line-height: 1.2;
 }
 
-:root:is([data-theme="dark"], [data-theme="plum"]) dialog {
+:root:is([data-theme="dark"], [data-theme="plum"], [data-theme="forest"]) dialog {
   border: 1px solid var(--field-border);
   border-radius: 0.65rem;
   background: var(--paper);
@@ -474,6 +509,10 @@ main > :last-child {
 
 :root[data-theme="plum"] dialog::backdrop {
   background: rgb(56 39 65 / 0.32);
+}
+
+:root[data-theme="forest"] dialog::backdrop {
+  background: rgb(36 58 44 / 0.32);
 }
 
 .references {
