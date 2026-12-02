@@ -306,14 +306,16 @@ LARGE_TEST_REFERENCES = [    Reference("book", "knuth2009art", {
         "author": "Stanoevska-Slabeva, Katarina and others",
         "title": "Modeling and Measuring Social Media Literacy of Digital Natives "
                  "in the Example of the Lake Constance Region",
-        "booktitle": "Proceedings of the International Conference on Information Systems (ICIS 2017)",
+        "booktitle": 
+        "Proceedings of the International Conference on Information Systems (ICIS 2017)",
         "year": "2017",
         "address": "Seoul, South Korea",
     }),
     Reference("inproceedings", "oller1991predictive", {
         "author": "Ollero, Anibal and Amidi, Omead",
         "title": "Predictive Path Tracking of Mobile Robots: Application to the CMU Navlab",
-        "booktitle": "Proceedings of the Fifth International Conference on Advanced Robotics (ICAR '91)",
+        "booktitle": 
+        "Proceedings of the Fifth International Conference on Advanced Robotics (ICAR '91)",
         "pages": "1081--1086",
         "year": "1991",
         "address": "Pisa, Italy",
@@ -395,9 +397,10 @@ LARGE_TEST_REFERENCES = [    Reference("book", "knuth2009art", {
         "number": "CMU/SEI-2000-TR-004",
     }),
     Reference("techreport", "lobovikov2007world", {
-        "author": "Lobovikov, Maxim and Paudel, Shyam and Piazza, Marco and Ren, Hong and Wu, Junqi",
+        "author":
+        "Lobovikov, Maxim and Paudel, Shyam and Piazza, Marco and Ren, Hong and Wu, Junqi",
         "title": "World Bamboo Resources: A Thematic Study Prepared in the Framework "
-                 "of the Global Forest Resources Assessment 2005",
+        "of the Global Forest Resources Assessment 2005",
         "institution": "Food and Agriculture Organization of the United Nations",
         "address": "Rome",
         "year": "2007",

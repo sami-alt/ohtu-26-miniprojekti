@@ -294,14 +294,14 @@ def import_doi():
         print(doi)
         url = f"https://doi.org/{doi}"
         headers = {"Accept": "application/x-bibtex"}
-        response = requests.get(url, headers=headers)
+        response = requests.get(url, headers=headers, timeout=10)
         if response.status_code != 200:
             flash(f"Failed to fetch BibTeX for DOI {doi}. Status code: {response.status_code}")
             return redirect("/")
         print(response.text)
         flash("DOI imported successfully.", "success")
         return redirect("/")
-    except Exception as error:  # pylint: disable=broad-exception-caught
+    except requests.RequestException as error:
         flash(str(error))
         return redirect("/")
 
