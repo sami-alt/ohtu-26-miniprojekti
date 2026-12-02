@@ -15,16 +15,18 @@
   </head>
   <body>
     <header>
-      <a class="brand" href="{{ url_for('index') }}">Reference app</a>
-      <div class="header-actions">
-        <div class="theme-picker">
-          <label for="theme-select">Theme</label>
-          <select id="theme-select" autocomplete="off">
-            <option value="light">Light</option>
-            <option value="dark">Dark</option>
-          </select>
+      <div class="header-inner">
+        <a class="brand" href="{{ url_for('index') }}">Reference app</a>
+        <div class="header-actions">
+          <div class="theme-picker">
+            <label for="theme-select">Theme</label>
+            <select id="theme-select" autocomplete="off">
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+          <a class="add-source-link" href="{{ url_for('choose_source_type') }}">Add source</a>
         </div>
-        <a class="transparent-button" href="{{ url_for('choose_source_type') }}">Add source</a>
       </div>
     </header>
     <main>
