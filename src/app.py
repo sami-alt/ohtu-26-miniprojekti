@@ -5,7 +5,7 @@ import requests
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
-from db_helper import reset_db, seed_db
+from db_helper import reset_db, seed_db, seed_large_test_db
 from entities.reference import Reference
 from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
@@ -209,6 +209,10 @@ def delete_reference_by_citation_key(citation_key):
         flash(str(error))
         return redirect("/")
 
+@app.route("/seed_demo")
+def seed_demo_database():
+    seed_large_test_db()
+    return redirect("/")
 
 @app.route("/seed")
 def seed_database():
