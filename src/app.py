@@ -1,6 +1,7 @@
 import re
 
 from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
+import requests
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
@@ -278,6 +279,27 @@ def download_bibtex():
         headers={"Content-Disposition": "attachment; filename=references.bib"}
     )
 
+#test doi 10.1007/978-0-387-69002-5
+@app.route("/import_doi", methods=["POST"])
+def import_doi():
+    doi = request.form.get("doi", "").strip()
+    if not doi:
+        flash("DOI cannot be empty.")
+        return redirect("/")
+    try:
+        print(doi)
+        url = f"https://doi.org/{doi}"
+        headers = {"Accept": "application/x-bibtex"}
+        response = requests.get(url, headers=headers)
+        if response.status_code != 200:
+            flash(f"Failed to fetch BibTeX for DOI {doi}. Status code: {response.status_code}")
+            return redirect("/")
+        print(response.text)
+        flash("DOI imported successfully.", "success")
+        return redirect("/")
+    except Exception as error:  # pylint: disable=broad-exception-caught
+        flash(str(error))
+        return redirect("/")
 
 # testausta varten oleva reitti
 if test_env:

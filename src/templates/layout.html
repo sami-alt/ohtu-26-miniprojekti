@@ -15,7 +15,10 @@
   <body>
     <header>
       <a class="brand" href="{{ url_for('index') }}">Reference app</a>
+      <span>
+      <button class="transparent-button" type="button" command="show-modal" commandfor="add_doi_dialog" >Add by DOI</button>
       <a class="transparent-button" href="{{ url_for('choose_source_type') }}">Add source</a>
+      </span>
     </header>
     <main>
       {% with messages = get_flashed_messages(with_categories=True) %}
@@ -31,6 +34,14 @@
           </ul>
         {% endif %}
       {% endwith %}
+      <dialog id="add_doi_dialog">
+        <form action="/import_doi" method="post">
+          <label for="doi">DOI:</label>
+          <input type="text" id="doi" name="doi">
+          <button type="submit" formmethod="dialog">Cancel</button>
+          <button type="submit">Add</button>
+        </form>
+      </dialog>
       {% block body %}{% endblock %}
     </main>
   </body>
