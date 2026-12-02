@@ -142,6 +142,10 @@ main {
   margin-inline: auto;
 }
 
+.references-page {
+  --page-width: 64rem;
+}
+
 .header-inner {
   display: flex;
   flex-wrap: wrap;
