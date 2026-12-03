@@ -6,26 +6,19 @@
   <a class="button" href="{{ export_url }}">Export BibTeX</a>
 </div>
 
-<form class="search" action="/" method="get">
-  {% for filter in filters %}
-    <div class="filter">
-      <label>
-        Field
-        <select name="field">
-          {% for field in search_fields %}
-            <option value="{{ field }}" {% if filter.field == field %}selected{% endif %}>{{ field }}</option>
-          {% endfor %}
-        </select>
-      </label>
-      <label>
-        Value
-        <input type="text" name="value" value="{{ filter.value }}">
-      </label>
+<form class="search" action="{{ url_for('index') }}" method="get" role="search">
+  <label for="search-query">Search sources</label>
+  <div class="search-bar">
+    <div class="search-combobox">
+      <input type="search" id="search-query" name="q" value="{{ query }}" autocomplete="off"
+             role="combobox" aria-autocomplete="list" aria-expanded="false"
+             aria-controls="search-fields" aria-describedby="search-help">
     </div>
-  {% endfor %}
-  <button type="submit" name="action" value="search">Search</button>
-  <button class="secondary" type="submit" name="action" value="add">Add filter</button>
-  <button class="secondary" type="submit" name="action" value="clear">Clear filters</button>
+    <button type="submit">Search</button>
+    {% if query %}
+      <a class="button secondary" href="{{ url_for('index') }}">Clear search</a>
+    {% endif %}
+  </div>
 </form>
 
 {% if references %}

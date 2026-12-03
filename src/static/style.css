@@ -157,19 +157,25 @@ main > :last-child {
   padding: 1rem 1rem 0.5rem;
   border: 1px solid var(--line);
   background: var(--canvas);
-}
-
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
 
   & label {
-    display: grid;
-    /* Label sarake aina 3.5em niin useammalla riville ne linjautuu */
-    grid-template-columns: 3.5em auto;
-    align-items: baseline;
     margin-top: 0;
+  }
+}
+
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.search-combobox {
+  position: relative;
+  flex: 1 1 16rem;
+
+  & input {
+    box-sizing: border-box;
+    width: 100%;
   }
 }
 
