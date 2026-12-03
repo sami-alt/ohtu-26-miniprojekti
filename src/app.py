@@ -14,6 +14,7 @@ from repositories.reference_repository import (
     get_references,
     get_reference,
     get_references_matching,
+    get_references_paginated,
     update_reference,
 )
 from repositories.reference_type_repository import (
@@ -82,7 +83,7 @@ def index():
         if item["field"].strip() and item["value"].strip()
     ]
     references = get_references_matching(active_filters)
-    has_sources = bool(references) or bool(get_references())
+    has_sources = bool(references) or bool(get_references_paginated())
     return render_template(
         "index.html",
         references=references,
