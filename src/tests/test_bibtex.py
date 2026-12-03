@@ -11,7 +11,8 @@ class TestBibtexParser(unittest.TestCase):
             author = "Åsa {"}Hessu{"} Baka",
             title = {The foo of the Bar},
             journal = {The {foo} of "the" foos},
-            year = 2006
+            year = 2006,
+            month = Feb
         }
         """
 
@@ -19,7 +20,8 @@ class TestBibtexParser(unittest.TestCase):
             "author": "Åsa \"Hessu\" Baka",
             "title": "The foo of the Bar",
             "journal": "The {foo} of \"the\" foos",
-            "year": "2006"
+            "year": "2006",
+            "month": "Feb"
         })
         res = bibtex.parse_entry(TEXT)
 

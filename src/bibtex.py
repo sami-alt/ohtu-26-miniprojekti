@@ -108,5 +108,5 @@ def _parse_value(r: _Reader) -> str:
         while r.peek() in string.digits:
             res += r.next()
     else:
-        raise BibtexError("Invalid value format.")
+        res = _parse_name(r)
     return res
