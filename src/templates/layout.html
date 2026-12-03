@@ -32,8 +32,15 @@
         {% endif %}
       {% endwith %}
       {% block body %}{% endblock %}
-      <p><a href="{{ url_for('next_page', page_number=1) }}">Next page</a></p>
-      <p><a href="{{ url_for('previous_page', page_number=1) }}">Previous page</a></p>
+      {% if current_page is defined %}
+        <nav aria-label="Pagination">
+          {% if current_page > 1 %}
+            <a href="{{ url_for('previous_page', page_number=current_page) }}">Previous page</a>
+          {% endif %}
+          <span>Page {{ current_page }}</span>
+          <a href="{{ url_for('next_page', page_number=current_page + 1) }}">Next page</a>
+        </nav>
+      {% endif %}
     </main>
   </body>
 </html>

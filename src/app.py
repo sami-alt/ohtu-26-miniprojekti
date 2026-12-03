@@ -90,6 +90,7 @@ def index():
         search_fields=SEARCH_FIELDS,
         no_matching_sources=bool(active_filters) and has_sources and not references,
         export_url=url_for("export_bibtex", **filters_to_args(active_filters)),
+        current_page=1,
     )
 
 
