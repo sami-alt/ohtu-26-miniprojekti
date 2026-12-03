@@ -284,6 +284,58 @@ def download_bibtex():
     )
 
 
+@app.route("/next_page/<page_number>")
+def next_page(page_number):
+    try:
+        page = int(page_number)
+        if page < 1:
+            raise ValueError("Page number must be a positive integer.")
+    except ValueError:
+        flash("Invalid page number.")
+        return redirect("/")
+
+    offset = (page - 1) * 5
+    references = get_references(offset=offset)
+    if not references and page != 1:
+        flash("No more references to display.")
+        return redirect(f"/next_page/{page - 1}")
+
+    return render_template(
+        "index.html",
+        references=references,
+        filters=[{"field": "author", "value": ""}],
+        search_fields=SEARCH_FIELDS,
+        no_matching_sources=False,
+        export_url=url_for("export_bibtex", **filters_to_args([("author", "")])),
+        current_page=page,
+    )
+
+@app.route("/previous_page/<page_number>")
+def previous_page(page_number):
+    try:
+        page = int(page_number)
+        if page < 2:
+            raise ValueError("Page number must be greater than 1.")
+    except ValueError:
+        flash("Invalid page number.")
+        return redirect("/")
+
+    offset = (page - 2) * 5
+    references = get_references(offset=offset)
+    if not references:
+        flash("No more references to display.")
+        return redirect(f"/previous_page/{page - 1}")
+
+    return render_template(
+        "index.html",
+        references=references,
+        filters=[{"field": "author", "value": ""}],
+        search_fields=SEARCH_FIELDS,
+        no_matching_sources=False,
+        export_url=url_for("export_bibtex", **filters_to_args([("author", "")])),
+        current_page=page - 1,
+    )
+
 # testausta varten oleva reitti
 if test_env:
 

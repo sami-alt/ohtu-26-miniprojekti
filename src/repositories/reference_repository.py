@@ -22,17 +22,17 @@ def get_reference(citation_key: str) -> Reference | None:
         )
 
 
-def get_references() -> list[Reference]:
+def get_references(offset: int = 0) -> list[Reference]:
     """Get all references from ther repository."""
     with db.session.begin():
-        ref_query = text("SELECT reference_type, citation_key FROM reference_entries")
+        ref_query = text("SELECT reference_type, citation_key FROM reference_entries LIMIT 5 OFFSET :offset")
 
         return [Reference(
             type=row[0],
             citation_key=row[1],
             fields=_get_fields(row[1]),
             tags=[tag.tag_name for tag in tagrep.get_tags_for_reference(row[1])]
-        ) for row in db.session.execute(ref_query).fetchall()]
+        ) for row in db.session.execute(ref_query, {"offset": offset}).fetchall()]
 
 
 def count_references() -> int:
