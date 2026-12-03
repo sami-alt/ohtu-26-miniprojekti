@@ -1,7 +1,7 @@
 import re
 from werkzeug.datastructures import MultiDict
 from entities.search_query import SearchQuery
-from repositories.reference_type_repository import get_field_types
+from repositories.reference_type_repository import get_field_count, get_field_types
 
 
 def filters_from_args(args: MultiDict[str, str]) -> list[tuple[str, str]]:
@@ -33,7 +33,7 @@ QUERY_TOKEN_REGEX = re.compile(r'(?:(\w+):)?(?:"([^"]*)"?|(\S*))')
 
 def search_fields() -> list[str]:
     """Fields a search can be narrowed to with a field:value prefix."""
-    return sorted({*get_field_types(), "type"})
+    return sorted(get_field_types(), key=get_field_count, reverse=True)
 
 
 def parse_query(query: str) -> SearchQuery:
