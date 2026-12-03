@@ -293,7 +293,6 @@ def import_doi():
         flash("DOI cannot be empty.")
         return redirect("/")
     try:
-    
         url = f"https://doi.org/{doi}"
         headers = {"Accept": "application/x-bibtex"}
         response = requests.get(url, headers=headers, timeout=10)
