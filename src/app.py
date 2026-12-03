@@ -27,6 +27,8 @@ from repositories.tag_repository import (
 )
 from search import filled_filters, filters_from_args, filters_to_args
 
+from bibtex import BibtexError, parse_entry
+
 CITATION_KEY_REGEX = r"[\w\-]+"
 
 
@@ -291,14 +293,23 @@ def import_doi():
         flash("DOI cannot be empty.")
         return redirect("/")
     try:
-        print(doi)
+    
         url = f"https://doi.org/{doi}"
         headers = {"Accept": "application/x-bibtex"}
         response = requests.get(url, headers=headers, timeout=10)
         if response.status_code != 200:
             flash(f"Failed to fetch BibTeX for DOI {doi}. Status code: {response.status_code}")
             return redirect("/")
-        print(response.text)
+        ref_bibtex = response.text
+        print(f"Fetched BibTeX for DOI {doi}: {ref_bibtex}")
+        try:
+            reference = parse_entry(ref_bibtex)
+        except BibtexError as error:
+            print(f"Error parsing reference: {error}")
+            flash(f"Error parsing reference: {error}")
+            return redirect("/")
+        print(f"Parsed reference: {reference}")
+        create_reference(reference.type, reference.citation_key, reference.fields)
         flash("DOI imported successfully.", "success")
         return redirect("/")
     except requests.RequestException as error:
