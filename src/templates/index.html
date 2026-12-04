@@ -224,12 +224,12 @@ body %}
 </script>
 {% if total_pages > 1 %}
 <nav class="pagination" aria-label="Reference pages">
-  {% if current_page > 1 %}
-  <a class="button" href="{{ url_for('index', q=query or None, page=current_page - 1) }}">Prev page</a>
+  {% if previous_page_url %}
+  <a class="button" href="{{ previous_page_url }}">Prev page</a>
   {% endif %}
   <p>Page {{ current_page }} of {{ total_pages }}</p>
-  {% if current_page < total_pages %}
-  <a class="button" href="{{ url_for('index', q=query or None, page=current_page + 1) }}">Next page</a>
+  {% if next_page_url %}
+  <a class="button" href="{{ next_page_url }}">Next page</a>
   {% endif %}
 </nav>
 {% endif %}
