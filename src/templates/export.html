@@ -9,9 +9,9 @@ Export BibTeX
 <h2>Export BibTeX</h2>
 
 <p id="export-summary" class="muted">
-  {% if filters %}
+  {% if not search.is_empty() %}
     {{ exported_count }} of {{ total_count }} {{ "source" if total_count == 1 else "sources" }},
-    filtered by {% for field, value in filters %}{{ field }}: {{ value }}{{ ", " if not loop.last }}{% endfor %}.
+    filtered by {{ search.describe() }}.
     {% if exported_count < total_count %}
       <a href="{{ url_for('export_bibtex') }}">Export all {{ total_count }}</a>
     {% endif %}

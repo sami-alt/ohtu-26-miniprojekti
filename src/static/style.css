@@ -157,21 +157,61 @@ main > :last-child {
   padding: 1rem 1rem 0.5rem;
   border: 1px solid var(--line);
   background: var(--canvas);
-}
-
-.filter {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0 1rem;
 
   & label {
-    display: grid;
-    /* Label sarake aina 3.5em niin useammalla riville ne linjautuu */
-    grid-template-columns: 3.5em auto;
-    align-items: baseline;
     margin-top: 0;
   }
 }
+
+.search-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.5rem;
+}
+
+.search-combobox {
+  position: relative;
+  flex: 1 1 16rem;
+
+  & input {
+    box-sizing: border-box;
+    width: 100%;
+  }
+}
+
+.search-suggestions {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 0.5rem);
+  left: 0;
+  min-width: 12rem;
+  max-height: 16rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0.6rem 0.6rem;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.16);
+  list-style: none;
+  border-radius: 0rem 0.0rem 0.5rem 0.5rem;
+
+
+  & li {
+    padding: 0.2rem 0.6rem;
+    border-radius: 0.2rem;
+    cursor: pointer;
+  }
+
+  & li:hover {
+    background: #e6f0ff;
+  }
+
+  & li[aria-selected="true"] {
+    background: var(--accent);
+    color: var(--paper);
+  }
+}
+
 
 .tag {
   display: inline-block;

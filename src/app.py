@@ -7,13 +7,16 @@ from config import app, test_env
 from db_helper import reset_db, seed_db, seed_demo_db
 from entities.reference import Reference
 from entities.reference import references_to_bibtex
+from entities.search_query import SearchQuery
 from repositories.reference_repository import (
+    REFERENCES_PER_PAGE,
     count_references,
     create_reference,
     delete_reference,
     get_references,
     get_reference,
     get_references_matching,
+    get_references_paginated,
     update_reference,
 )
 from repositories.reference_type_repository import (
@@ -24,23 +27,25 @@ from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
 )
-from search import filled_filters, filters_from_args, filters_to_args
+from search import (
+    filled_filters,
+    filters_from_args,
+    filters_to_args,
+    parse_query,
+    query_from_args,
+    search_fields,
+)
 
 CITATION_KEY_REGEX = r"[\w\-]+"
 
 
-SEARCH_FIELDS = [
-    "author",
-    "title",
-    "publisher",
-    "year",
-    "journal",
-    "volume",
-    "number",
-    "pages",
-    "booktitle",
-    "type",
-]
+def _search_from_request():
+    if "q" in request.args:
+        query = request.args.get("q", "").strip()
+        return parse_query(query), ({"q": query} if query else {})
+
+    filters = filled_filters(filters_from_args(request.args))
+    return SearchQuery(field_filters=filters), filters_to_args(filters)
 
 
 def _render_source_form(source_type_name=None):
@@ -64,45 +69,59 @@ def _render_modify_source_form(reference: Reference):
 
 @app.route("/")
 def index():
-    if request.args.get("action") == "clear":
-        return redirect("/")
+    search, search_args = _search_from_request()
+    query = request.args.get("q", "").strip()
+    page_number = request.args.get("page", "1")
+    try:
+        page = int(page_number)
+        if page < 1:
+            raise ValueError
+    except ValueError:
+        flash("Invalid page number.")
+        return redirect(url_for("index", q=query or None))
 
-    filters = [
-        {"field": field, "value": value}
-        for field, value in filters_from_args(request.args)
-    ]
-    if request.args.get("action") == "add":
-        filters.append({"field": "author", "value": ""})
-    if not filters:
-        filters.append({"field": "author", "value": ""})
+    database_count = count_references()
+    if search.is_empty():
+        total_count = database_count
+        all_references = None
+    else:
+        all_references = sorted(
+            get_references_matching(search),
+            key=lambda reference: reference.citation_key,
+        )
+        total_count = len(all_references)
 
-    active_filters = [
-        (item["field"], item["value"])
-        for item in filters
-        if item["field"].strip() and item["value"].strip()
-    ]
-    references = get_references_matching(active_filters)
-    has_sources = bool(references) or bool(get_references())
+    total_pages = max(1, (total_count + REFERENCES_PER_PAGE - 1) // REFERENCES_PER_PAGE)
+    page = min(page, total_pages)
+    offset = (page - 1) * REFERENCES_PER_PAGE
+    if all_references is None:
+        references = get_references_paginated(offset=offset)
+    else:
+        references = all_references[offset:offset + REFERENCES_PER_PAGE]
+
+    has_sources = database_count > 0
     return render_template(
         "index.html",
         references=references,
-        filters=filters,
-        search_fields=SEARCH_FIELDS,
-        no_matching_sources=bool(active_filters) and has_sources and not references,
-        export_url=url_for("export_bibtex", **filters_to_args(active_filters)),
+        query=query,
+        search_fields=search_fields(),
+        no_matching_sources=not search.is_empty() and has_sources and not references,
+        export_url=url_for("export_bibtex", **search_args),
+        previous_page_url=(
+            url_for("index", **search_args, page=page - 1) if page > 1 else None
+        ),
+        next_page_url=(
+            url_for("index", **search_args, page=page + 1)
+            if page < total_pages else None
+        ),
+        current_page=page,
+        total_pages=total_pages,
     )
 
 
 @app.route("/api/references", methods=["GET"])
 def search_references():
-    filters = [
-        (field, value)
-        for field, values in request.args.lists()
-        if field not in ("field", "value")
-        for value in values
-    ]
-    filters.extend(filters_from_args(request.args))
-    references = get_references_matching(filters)
+    references = get_references_matching(query_from_args(request.args))
     return jsonify({
         "references": [
             {
@@ -255,16 +274,16 @@ def delete_tag_from_reference(citation_key):
 
 @app.route("/export")
 def export_bibtex():
-    filters = filled_filters(filters_from_args(request.args))
-    references = get_references_matching(filters)
+    search, search_args = _search_from_request()
+    references = get_references_matching(search)
     if not references:
         flash("No sources to export.")
-        return redirect(url_for("index", **filters_to_args(filters)))
+        return redirect(url_for("index", **search_args))
     return render_template(
         "export.html",
         bibtex=references_to_bibtex(references),
-        download_url=url_for("download_bibtex", **filters_to_args(filters)),
-        filters=filters,
+        download_url=url_for("download_bibtex", **search_args),
+        search=search,
         exported_count=len(references),
         total_count=count_references(),
     )
@@ -272,17 +291,43 @@ def export_bibtex():
 
 @app.route("/export/download")
 def download_bibtex():
-    filters = filters_from_args(request.args)
-    references = get_references_matching(filters)
+    search, search_args = _search_from_request()
+    references = get_references_matching(search)
     if not references:
         flash("No sources to export.")
-        return redirect(url_for("index", **filters_to_args(filters)))
+        return redirect(url_for("index", **search_args))
     return Response(
         references_to_bibtex(references),
         mimetype="application/x-bibtex",
         headers={"Content-Disposition": "attachment; filename=references.bib"}
     )
 
+
+@app.route("/next_page/<page_number>")
+def next_page(page_number):
+    try:
+        page = int(page_number)
+        if page < 1:
+            raise ValueError
+    except ValueError:
+        flash("Invalid page number.")
+        return redirect(url_for("index"))
+    return redirect(url_for(
+        "index", page=page, q=request.args.get("q", "").strip() or None
+    ))
+
+@app.route("/previous_page/<page_number>")
+def previous_page(page_number):
+    try:
+        page = int(page_number)
+        if page < 2:
+            raise ValueError
+    except ValueError:
+        flash("Invalid page number.")
+        return redirect(url_for("index"))
+    return redirect(url_for(
+        "index", page=page - 1, q=request.args.get("q", "").strip() or None
+    ))
 
 # testausta varten oleva reitti
 if test_env:
