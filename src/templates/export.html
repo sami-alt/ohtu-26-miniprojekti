@@ -11,7 +11,7 @@ Export BibTeX
 <p id="export-summary" class="muted">
   {% if not search.is_empty() %}
     {{ exported_count }} of {{ total_count }} {{ "source" if total_count == 1 else "sources" }},
-    filtered by {{ search.describe() }}.
+    filtered by <code>{{ query }}</code>.
     {% if exported_count < total_count %}
       <a href="{{ url_for('export_bibtex') }}">Export all {{ total_count }}</a>
     {% endif %}

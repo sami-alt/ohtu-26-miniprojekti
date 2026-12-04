@@ -229,6 +229,7 @@ def export_bibtex():
         "export.html",
         bibtex=references_to_bibtex(references),
         download_url=url_for("download_bibtex", q=query or None),
+        query=query,
         search=search,
         exported_count=len(references),
         total_count=count_references(),

@@ -32,6 +32,18 @@ dd {
   margin: 0;
 }
 
+code {
+  padding: 0.1rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.2rem;
+  background: var(--canvas);
+  font-family: monospace;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
 label {
   display: block;
   margin-top: 0.75rem;
