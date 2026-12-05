@@ -1,31 +1,31 @@
 import unittest
 
-from werkzeug.datastructures import MultiDict
+from entities.search_query import SearchQuery
+from search import parse_query, search_fields
 
-from search import filled_filters, filters_from_args, filters_to_args
 
-
-class TestSearchArgs(unittest.TestCase):
-    def test_filters_from_args_pairs_fields_with_values(self):
-        args = MultiDict([
-            ("field", "author"),
-            ("value", "martin"),
-            ("action", "search"),
-            ("field", "year"),
-            ("value", "2008"),
-        ])
+class TestParseQuery(unittest.TestCase):
+    def test_field_prefix_narrows_a_word_to_that_field(self):
         self.assertEqual(
-            filters_from_args(args),
-            [("author", "martin"), ("year", "2008")],
+            parse_query("author:martin clean code"),
+            SearchQuery(terms=["clean", "code"], field_filters=[("author", "martin")]),
         )
 
-    def test_filters_survive_round_trip_through_args(self):
-        filters = [("author", "martin"), ("title", "clean code"), ("author", "robert")]
-        self.assertEqual(filters_from_args(MultiDict(filters_to_args(filters))), filters)
+    def test_quotes_keep_spaces_in_a_value(self):
+        self.assertEqual(
+            parse_query('author:"Robert C. Martin" "clean code"'),
+            SearchQuery(terms=["clean code"], field_filters=[("author", "Robert C. Martin")]),
+        )
 
-    def test_no_filters_give_no_args(self):
-        self.assertEqual(filters_to_args([]), {"field": [], "value": []})
+    def test_unknown_field_is_searched_as_a_plain_word(self):
+        self.assertEqual(parse_query("10:30 Tips:"), SearchQuery(terms=["10:30", "Tips:"]))
 
-    def test_filled_filters_drop_empty_pairs_and_strip_spaces(self):
-        filters = [("author", " martin "), ("title", ""), ("", "2008"), ("year", "  ")]
-        self.assertEqual(filled_filters(filters), [("author", "martin")])
+    def test_field_without_value_is_ignored(self):
+        self.assertTrue(parse_query("author: ").is_empty())
+
+
+class TestSearchFields(unittest.TestCase):
+    def test_most_common_fields_come_first_and_ties_alphabetically(self):
+        fields = search_fields()
+        self.assertEqual(fields[:3], ["author", "title", "year"])
+        self.assertIn("citation_key", fields)
