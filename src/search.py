@@ -10,9 +10,9 @@ SOURCE_FIELDS = ("type", "citation_key")
 
 
 def search_fields() -> list[str]:
-    """Fields a search can be narrowed to with a field:value prefix."""
+    """Fields a search can be narrowed to with a field:value prefix, most common first."""
     fields = set(get_field_types()).union(SOURCE_FIELDS)
-    return sorted(fields, key=get_field_count)
+    return sorted(fields, key=lambda field: (-get_field_count(field), field))
 
 
 def parse_query(query: str) -> SearchQuery:
