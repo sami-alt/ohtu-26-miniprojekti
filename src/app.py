@@ -4,7 +4,7 @@ from flask import Response, abort, flash, jsonify, redirect, render_template, re
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
-from db_helper import reset_db, seed_db, seed_demo_db
+from db_helper import reset_db, seed_demo_db
 from entities.reference import Reference
 from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
@@ -24,23 +24,9 @@ from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
 )
-from search import filled_filters, filters_from_args, filters_to_args
+from search import parse_query, search_fields
 
 CITATION_KEY_REGEX = r"[\w\-]+"
-
-
-SEARCH_FIELDS = [
-    "author",
-    "title",
-    "publisher",
-    "year",
-    "journal",
-    "volume",
-    "number",
-    "pages",
-    "booktitle",
-    "type",
-]
 
 
 def _render_source_form(source_type_name=None):
@@ -64,55 +50,18 @@ def _render_modify_source_form(reference: Reference):
 
 @app.route("/")
 def index():
-    if request.args.get("action") == "clear":
-        return redirect("/")
-
-    filters = [
-        {"field": field, "value": value}
-        for field, value in filters_from_args(request.args)
-    ]
-    if request.args.get("action") == "add":
-        filters.append({"field": "author", "value": ""})
-    if not filters:
-        filters.append({"field": "author", "value": ""})
-
-    active_filters = [
-        (item["field"], item["value"])
-        for item in filters
-        if item["field"].strip() and item["value"].strip()
-    ]
-    references = get_references_matching(active_filters)
-    has_sources = bool(references) or bool(get_references())
+    query = request.args.get("q", "").strip()
+    search = parse_query(query)
+    references = get_references_matching(search)
+    has_sources = bool(references) or count_references() > 0
     return render_template(
         "index.html",
         references=references,
-        filters=filters,
-        search_fields=SEARCH_FIELDS,
-        no_matching_sources=bool(active_filters) and has_sources and not references,
-        export_url=url_for("export_bibtex", **filters_to_args(active_filters)),
+        query=query,
+        search_fields=search_fields(),
+        no_matching_sources=not search.is_empty() and has_sources and not references,
+        export_url=url_for("export_bibtex", q=query or None),
     )
-
-
-@app.route("/api/references", methods=["GET"])
-def search_references():
-    filters = [
-        (field, value)
-        for field, values in request.args.lists()
-        if field not in ("field", "value")
-        for value in values
-    ]
-    filters.extend(filters_from_args(request.args))
-    references = get_references_matching(filters)
-    return jsonify({
-        "references": [
-            {
-                "type": reference.type,
-                "citation_key": reference.citation_key,
-                "fields": reference.fields,
-            }
-            for reference in references
-        ],
-    })
 
 
 @app.route("/new_source", methods=["GET"])
@@ -209,11 +158,6 @@ def delete_reference_by_citation_key(citation_key):
         return redirect("/")
 
 
-@app.route("/seed")
-def seed_database():
-    seed_db()
-    return redirect("/")
-
 @app.route("/seed_demo")
 def seed_demo_database():
     seed_demo_db()
@@ -255,16 +199,18 @@ def delete_tag_from_reference(citation_key):
 
 @app.route("/export")
 def export_bibtex():
-    filters = filled_filters(filters_from_args(request.args))
-    references = get_references_matching(filters)
+    query = request.args.get("q", "").strip()
+    search = parse_query(query)
+    references = get_references_matching(search)
     if not references:
         flash("No sources to export.")
-        return redirect(url_for("index", **filters_to_args(filters)))
+        return redirect(url_for("index", q=query or None))
     return render_template(
         "export.html",
         bibtex=references_to_bibtex(references),
-        download_url=url_for("download_bibtex", **filters_to_args(filters)),
-        filters=filters,
+        download_url=url_for("download_bibtex", q=query or None),
+        query=query,
+        search=search,
         exported_count=len(references),
         total_count=count_references(),
     )
@@ -272,11 +218,11 @@ def export_bibtex():
 
 @app.route("/export/download")
 def download_bibtex():
-    filters = filters_from_args(request.args)
-    references = get_references_matching(filters)
+    query = request.args.get("q", "").strip()
+    references = get_references_matching(parse_query(query))
     if not references:
         flash("No sources to export.")
-        return redirect(url_for("index", **filters_to_args(filters)))
+        return redirect(url_for("index", q=query or None))
     return Response(
         references_to_bibtex(references),
         mimetype="application/x-bibtex",
