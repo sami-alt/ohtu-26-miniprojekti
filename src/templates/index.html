@@ -130,8 +130,8 @@ body %}
   function openList() {
     const word = wordBeforeCaret().toLowerCase();
     for (const option of fieldOptions) {
-      // Hide options when it has : (already a field prefix) or doesn't start with current word
-      option.hidden = word.includes(":") || !option.dataset.field.startsWith(word);
+      // Hide options when it has : (already a field prefix) or doesn't include current word.
+      option.hidden = word.includes(":") || !option.dataset.field.includes(word)
     }
 
     // Always clear the active option when opening thelist
