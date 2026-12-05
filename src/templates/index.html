@@ -1,5 +1,7 @@
-{% extends "layout.html" %} {% block title %} Reference app {% endblock %} {% block
-body %}
+{% extends "layout.html" %}
+{% block title %}Reference app{% endblock %}
+{% block main_class %}references-page{% endblock %}
+{% block body %}
 
 <div class="page-heading">
   <h2>References</h2>
@@ -35,57 +37,58 @@ body %}
 </form>
 
 {% if references %}
-<ol class="references">
-  {% for reference in references %}
-  <li>
-    <dl>
-      <dt>Key</dt>
-      <dd><code>{{ reference.citation_key }}</code></dd>
-      <dt>Type</dt>
-      <dd>{{ reference.type }}</dd>
-      {% for name, value in reference.fields.items() if value %}
-      <dt>{{ name | capitalize }}</dt>
-      <dd>{{ value }}</dd>
-      {% endfor %}
-    </dl>
-    {% if reference.tags %}
-    <ul class="tag-list">
-      {% for tag in reference.tags %}
-      <li>
-        <span class="tag">{{ tag }}</span>
-        <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post"
-          onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
-          <input type="hidden" name="tag_name" value="{{ tag }}">
-          <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+  <ol class="references">
+    {% for reference in references %}
+    {% set title = reference.fields.get('title') %}
+    <li>
+      <h3>{{ title or reference.citation_key }}</h3>
+      <dl>
+        {% if title %}
+          <dt>Key</dt>
+          <dd><code>{{ reference.citation_key }}</code></dd>
+        {% endif %}
+        <dt>Type</dt>
+        <dd>{{ reference.type }}</dd>
+        {% for name, value in reference.fields.items() if value and name != 'title' %}
+          <dt>{{ name | capitalize }}</dt>
+          <dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      {% if reference.tags %}
+        <ul class="tag-list">
+          {% for tag in reference.tags %}
+            <li>
+              <span class="tag">{{ tag }}</span>
+              <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post" 
+              onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
+                <input type="hidden" name="tag_name" value="{{ tag }}">
+                <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No tags</p>
+      {% endif %}
+      <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
+      <dialog class="tag-dialog" id="add_tag_{{ loop.index }}">
+        <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
+          <label for="tag_{{ loop.index }}">Tag:</label>
+          <input type="text" id="tag_{{ loop.index }}" name="tag">
+          <button type="submit" formmethod="dialog">Cancel</button>
+          <button id="confirm" type="submit" value="default">Add</button>
         </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p>No tags</p>
-    {% endif %}
-    <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
-    <dialog id="add_tag_{{ loop.index }}">
-      <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
-        <label for="tag_{{ loop.index }}">Tag:</label>
-        <input type="text" id="tag_{{ loop.index }}" name="tag">
-        <button type="submit" formmethod="dialog">Cancel</button>
-        <button id="confirm" type="submit" value="default">Add</button>
-        <menu>
-        </menu>
+      </dialog>
+      <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
+        <button type="submit">Modify</button>
       </form>
-
-    </dialog>
-    <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
-      <button type="submit">Modify</button>
-    </form>
-    <form action="/delete_reference_by_citation_key/{{ reference.citation_key }}" method="post"
-      onsubmit="return confirm('Are you sure you want to delete this reference?');">
-      <button class="danger" type="submit">Delete</button>
-    </form>
-  </li>
-  {% endfor %}
-</ol>
+      <form action="/delete_reference_by_citation_key/{{ reference.citation_key }}" method="post"
+            onsubmit="return confirm('Are you sure you want to delete this reference?');">
+        <button class="danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
 {% elif no_matching_sources %}
 <p id="no-matching-sources" class="muted">No matching sources found.</p>
 {% else %}
