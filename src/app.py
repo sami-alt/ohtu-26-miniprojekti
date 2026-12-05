@@ -24,7 +24,7 @@ from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
 )
-from search import parse_query, query_from_args, search_fields
+from search import parse_query, search_fields
 
 CITATION_KEY_REGEX = r"[\w\-]+"
 
@@ -62,21 +62,6 @@ def index():
         no_matching_sources=not search.is_empty() and has_sources and not references,
         export_url=url_for("export_bibtex", q=query or None),
     )
-
-
-@app.route("/api/references", methods=["GET"])
-def search_references():
-    references = get_references_matching(query_from_args(request.args))
-    return jsonify({
-        "references": [
-            {
-                "type": reference.type,
-                "citation_key": reference.citation_key,
-                "fields": reference.fields,
-            }
-            for reference in references
-        ],
-    })
 
 
 @app.route("/new_source", methods=["GET"])
