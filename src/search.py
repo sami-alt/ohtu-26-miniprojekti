@@ -30,10 +30,13 @@ def filters_to_args(filters: list[tuple[str, str]]) -> dict[str, list[str]]:
 # First, optionally normal chars with :, then either quoted or non-whitespace chars
 QUERY_TOKEN_REGEX = re.compile(r'(?:(\w+):)?(?:"([^"]*)"?|(\S*))')
 
+SOURCE_FIELDS = ("type", "citation_key")
+
 
 def search_fields() -> list[str]:
     """Fields a search can be narrowed to with a field:value prefix."""
-    return sorted(get_field_types(), key=get_field_count, reverse=True)
+    fields = set(get_field_types()).union(SOURCE_FIELDS)
+    return sorted(fields, key=get_field_count)
 
 
 def parse_query(query: str) -> SearchQuery:

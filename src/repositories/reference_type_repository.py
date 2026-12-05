@@ -17,8 +17,6 @@ type_dict = {
 }
 
 fields_set = set(chain.from_iterable(ref_typ.fields for ref_typ in type_dict.values()))
-fields_set.add("type")
-fields_set.add("citation_key")
 
 
 @cache
