@@ -11,7 +11,8 @@ body %}
   <div class="search-bar">
     <div class="search-combobox">
       <input type="search" id="search-query" name="q" value="{{ query }}" autocomplete="off" role="combobox"
-        aria-autocomplete="list" aria-expanded="false" aria-controls="search-fields" aria-describedby="search-help">
+        aria-autocomplete="list" aria-expanded="false" aria-controls="search-fields" aria-keyshortcuts="Control+K"
+        aria-describedby="{% if no_matching_sources %}no-matching-sources {% endif %}search-help">
       <ul id="search-fields" class="search-suggestions" role="listbox" aria-label="Search by field" hidden>
         {% for field in search_fields %}
         <li id="search-field-{{ field }}" role="option" aria-selected="false" data-field="{{ field }}">{{ field }}:</li>
@@ -23,6 +24,14 @@ body %}
     <a class="button secondary" href="{{ url_for('index') }}">Clear search</a>
     {% endif %}
   </div>
+  <p id="search-help" class="search-help">
+    Press
+    <kbd class="kbd-group">
+      <kbd class="kbd" id="search-shortcut-modifier">Ctrl</kbd>
+      <span>+</span>
+      <kbd class="kbd">K</kbd></kbd>
+    to jump to search
+  </p>
 </form>
 
 {% if references %}
@@ -78,7 +87,7 @@ body %}
   {% endfor %}
 </ol>
 {% elif no_matching_sources %}
-<p class="muted">No matching sources found.</p>
+<p id="no-matching-sources" class="muted">No matching sources found.</p>
 {% else %}
 <p class="muted">No sources available.</p>
 {% endif %}
@@ -192,6 +201,11 @@ body %}
     closeList();
   }
 
+  function focusSearchAtEnd() {
+    searchInput.focus();
+    searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+  }
+
   searchInput.addEventListener("focus", openList);
   searchInput.addEventListener("click", openList);
   searchInput.addEventListener("input", openList);
@@ -221,6 +235,27 @@ body %}
       choose(option);
     }
   });
+
+  const isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform);
+  if (isMac) {
+    document.getElementById("search-shortcut-modifier").textContent = "⌘";
+    searchInput.setAttribute("aria-keyshortcuts", "Meta+K");
+  }
+
+  document.addEventListener("keydown", (event) => {
+    const modifier = isMac ? event.metaKey : event.ctrlKey;
+    if (modifier && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      focusSearchAtEnd();
+      openList();
+    }
+  });
+
+  // Focus back on the search when no results
+  if (document.getElementById("no-matching-sources")) {
+    focusSearchAtEnd();
+    closeList();
+  }
 </script>
 
 {% endblock %}
