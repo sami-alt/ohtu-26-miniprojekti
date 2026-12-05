@@ -1,6 +1,8 @@
-{% extends "layout.html" %} {% block title %} Reference app {% endblock %} {% block
-   body %}
-   
+{% extends "layout.html" %}
+{% block title %}Reference app{% endblock %}
+{% block main_class %}references-page{% endblock %}
+{% block body %}
+
 <div class="page-heading">
   <h2>References</h2>
   <a class="button" href="{{ export_url }}">Export BibTeX</a>
@@ -23,21 +25,27 @@
       </label>
     </div>
   {% endfor %}
-  <button type="submit" name="action" value="search">Search</button>
-  <button class="secondary" type="submit" name="action" value="add">Add filter</button>
-  <button class="secondary" type="submit" name="action" value="clear">Clear filters</button>
+  <div class="search-actions">
+    <button type="submit" name="action" value="search">Search</button>
+    <button class="secondary" type="submit" name="action" value="add">Add filter</button>
+    <button class="secondary" type="submit" name="action" value="clear">Clear filters</button>
+  </div>
 </form>
 
 {% if references %}
   <ol class="references">
     {% for reference in references %}
+    {% set title = reference.fields.get('title') %}
     <li>
+      <h3>{{ title or reference.citation_key }}</h3>
       <dl>
-        <dt>Key</dt>
-        <dd><code>{{ reference.citation_key }}</code></dd>
+        {% if title %}
+          <dt>Key</dt>
+          <dd><code>{{ reference.citation_key }}</code></dd>
+        {% endif %}
         <dt>Type</dt>
         <dd>{{ reference.type }}</dd>
-        {% for name, value in reference.fields.items() if value %}
+        {% for name, value in reference.fields.items() if value and name != 'title' %}
           <dt>{{ name | capitalize }}</dt>
           <dd>{{ value }}</dd>
         {% endfor %}
@@ -56,19 +64,16 @@
           {% endfor %}
         </ul>
       {% else %}
-        <p>No tags</p>
+        <p class="muted">No tags</p>
       {% endif %}
       <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
-      <dialog id="add_tag_{{ loop.index }}">
+      <dialog class="tag-dialog" id="add_tag_{{ loop.index }}">
         <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
           <label for="tag_{{ loop.index }}">Tag:</label>
           <input type="text" id="tag_{{ loop.index }}" name="tag">
           <button type="submit" formmethod="dialog">Cancel</button>
           <button id="confirm" type="submit" value="default">Add</button>
-          <menu>
-          </menu>
         </form>
-
       </dialog>
       <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
         <button type="submit">Modify</button>
