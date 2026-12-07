@@ -7,6 +7,7 @@ from db_helper import setup_db
 from entities.reference import Reference
 from entities.search_query import SearchQuery
 import repositories.reference_repository as refrep
+import repositories.tag_repository as tagrep
 
 class TestReferenceRepository(unittest.TestCase):
     def setUp(self):
@@ -115,6 +116,47 @@ class TestReferenceRepository(unittest.TestCase):
                 search = SearchQuery(field_filters=[("type", value)])
                 res = refrep.get_references_matching(search)
                 self.assertEqual([ref.citation_key for ref in res], ["virtanen2020"])
+
+    def test_get_matching_tag_filter_needs_the_whole_tag_ignoring_case(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            tagrep.add_tag_to_reference("smith2024", "Machine Learning")
+            tagrep.add_tag_to_reference("doe2023", "machine")
+            for value, expected in (
+                ("machine learning", ["smith2024"]),
+                ("MACHINE", ["doe2023"]),
+                ("learn", []),
+            ):
+                with self.subTest(value=value):
+                    search = SearchQuery(field_filters=[("tag", value)])
+                    res = refrep.get_references_matching(search)
+                    self.assertEqual([ref.citation_key for ref in res], expected)
+
+    def test_get_matching_needs_every_tag_filter_to_match(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            tagrep.add_tag_to_reference("smith2024", "ml")
+            tagrep.add_tag_to_reference("smith2024", "robotics")
+            tagrep.add_tag_to_reference("doe2023", "ml")
+            search = SearchQuery(field_filters=[("tag", "ml"), ("tag", "robotics")])
+            res = refrep.get_references_matching(search)
+            self.assertEqual([ref.citation_key for ref in res], ["smith2024"])
+
+    def test_get_matching_term_also_searches_tags(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            tagrep.add_tag_to_reference("lee2025", "robotics")
+            res = refrep.get_references_matching(SearchQuery(terms=["robot"]))
+            self.assertEqual([ref.citation_key for ref in res], ["lee2025"])
+
+    def test_add_reference_saves_its_tags(self):
+        with app.app_context():
+            ref = Reference("book", "tagged2024", {"title": "Tagged"}, tags=["ml", "robotics"])
+            refrep.add_reference(ref)
+            self.assertEqual(refrep.get_reference("tagged2024"), ref)
 
     def test_update(self):
         with app.app_context():

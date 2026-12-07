@@ -15,14 +15,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Upper Saddle River, NJ",
         "year": "2009",
         "isbn": "0321637135",
-    }),
+    }, tags=["algorithms", "classic"]),
     Reference("book", "kopka1993guide", {
         "author": "Kopka, Helmut and Daly, Patrick W.",
         "title": "A Guide to LaTeX: Document Preparation for Beginners and Advanced Users",
         "publisher": "Addison-Wesley",
         "address": "Wokingham, England",
         "year": "1993",
-    }),
+    }, tags=["LaTeX"]),
     Reference("book", "spector2008data", {
         "author": "Spector, Phil",
         "title": "Data Manipulation with R",
@@ -30,14 +30,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "New York",
         "year": "2008",
         "doi": "10.1007/978-0-387-74731-6",
-    }),
+    }, tags=["R", "statistics"]),
     Reference("book", "boyd2004convex", {
         "author": "Boyd, Stephen and Vandenberghe, Lieven",
         "title": "Convex Optimization",
         "publisher": "Cambridge University Press",
         "address": "Cambridge",
         "year": "2004",
-    }),
+    }, tags=["optimization"]),
     Reference("book", "rawlings2017model", {
         "author": "Rawlings, James B. and Mayne, David Q. and Diehl, Moritz M.",
         "title": "Model Predictive Control: Theory, Computation, and Design",
@@ -45,7 +45,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "publisher": "Nob Hill Publishing",
         "address": "Madison, WI",
         "year": "2017",
-    }),
+    }, tags=["control theory", "optimization"]),
     Reference("book", "clements2010documenting", {
         "author": "Clements, Paul and Bachmann, Felix and Bass, Len and Garlan, David "
                   "and Ivers, James and Little, Reed and Merson, Paulo and Nord, Robert "
@@ -55,35 +55,35 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "publisher": "Addison-Wesley",
         "address": "Boston, MA",
         "year": "2010",
-    }),
+    }, tags=["documentation", "software architecture"]),
     Reference("book", "breazeal2002designing", {
         "author": "Breazeal, Cynthia L.",
         "title": "Designing Sociable Robots",
         "publisher": "MIT Press",
         "address": "Cambridge, MA",
         "year": "2002",
-    }),
+    }, tags=["HCI", "robotics"]),
     Reference("book", "thrun2005probabilistic", {
         "author": "Thrun, Sebastian and Burgard, Wolfram and Fox, Dieter",
         "title": "Probabilistic Robotics",
         "publisher": "MIT Press",
         "address": "Cambridge, MA",
         "year": "2005",
-    }),
+    }, tags=["probability", "robotics", "to read"]),
     Reference("book", "kruchten2019managing", {
         "author": "Kruchten, Philippe and Nord, Robert L. and Ozkaya, Ipek",
         "title": "Managing Technical Debt: Reducing Friction in Software Development",
         "publisher": "Addison-Wesley",
         "address": "Boston, MA",
         "year": "2019",
-    }),
+    }, tags=["software architecture", "technical debt", "to read"]),
     Reference("book", "reiss2023new", {
         "author": "Reiss, Michael J. and Ruse, Michael",
         "title": "The New Biology: A Battle between Mechanism and Organicism",
         "publisher": "Harvard University Press",
         "address": "Cambridge, MA",
         "year": "2023",
-    }),
+    }, tags=["biology"]),
 
     # ========== Journal articles ==========
     Reference("article", "ng2012can", {
@@ -95,7 +95,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "1065--1078",
         "year": "2012",
         "doi": "10.1016/j.compedu.2012.04.016",
-    }),
+    }, tags=["digital literacy", "education"]),
     Reference("article", "okeeffe2011impact", {
         "author": "O'Keeffe, Gwenn Schurgin and Clarke-Pearson, Kathleen",
         "title": "The Impact of Social Media on Children, Adolescents, and Families",
@@ -105,7 +105,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "800--804",
         "year": "2011",
         "doi": "10.1542/peds.2011-0054",
-    }),
+    }, tags=["social media"]),
     Reference("article", "pedaste2023digital", {
         "author": "Pedaste, Margus and Kallas, Katrin and Baucal, Aleksandar",
         "title": "Digital Competence Test for Learning in Schools: Development of Items and Scales",
@@ -114,7 +114,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "104830",
         "year": "2023",
         "doi": "10.1016/j.compedu.2023.104830",
-    }),
+    }, tags=["digital literacy", "education"]),
     Reference("article", "scherer2016taking", {
         "author": "Scherer, Ronny",
         "title": "Taking a Future Perspective by Learning from the Past -- A Systematic "
@@ -125,7 +125,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "58--84",
         "year": "2016",
         "doi": "10.1016/j.edurev.2016.05.002",
-    }),
+    }, tags=["digital literacy", "education", "survey"]),
     Reference("article", "brooks1986robust", {
         "author": "Brooks, Rodney A.",
         "title": "A Robust Layered Control System for a Mobile Robot",
@@ -135,7 +135,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "14--23",
         "year": "1986",
         "doi": "10.1109/JRA.1986.1087032",
-    }),
+    }, tags=["classic", "robotics"]),
     Reference("article", "bristow2006survey", {
         "author": "Bristow, Douglas A. and Tharayil, Marina and Alleyne, Andrew G.",
         "title": "A Survey of Iterative Learning Control",
@@ -145,7 +145,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "96--114",
         "year": "2006",
         "doi": "10.1109/MCS.2006.1636313",
-    }),
+    }, tags=["control theory", "survey"]),
     Reference("article", "olfati2004consensus", {
         "author": "Olfati-Saber, Reza and Murray, Richard M.",
         "title": "Consensus Problems in Networks of Agents with Switching Topology and Time-Delays",
@@ -155,7 +155,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "1520--1533",
         "year": "2004",
         "doi": "10.1109/TAC.2004.834113",
-    }),
+    }, tags=["control theory", "multi-agent systems"]),
     Reference("article", "brambilla2013swarm", {
         "author": "Brambilla, Manuele and Ferrante, Eliseo and Birattari, Mauro and Dorigo, Marco",
         "title": "Swarm Robotics: A Review from the Swarm Engineering Perspective",
@@ -165,7 +165,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "1--41",
         "year": "2013",
         "doi": "10.1007/s11721-012-0075-2",
-    }),
+    }, tags=["robotics", "survey", "swarm robotics"]),
     Reference("article", "cloutier2010concept", {
         "author": "Cloutier, Robert and Muller, Gerrit and Verma, Dinesh and Nilchiani, "
                   "Roshanak and Hole, Eirik and Bone, Mary",
@@ -176,7 +176,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "14--27",
         "year": "2010",
         "doi": "10.1002/sys.20129",
-    }),
+    }, tags=["reference architecture", "software architecture"]),
     Reference("article", "poorter2012biomass", {
         "author": "Poorter, Hendrik and Niklas, Karl J. and Reich, Peter B. and Oleksyn, "
                   "Jacek and Poot, Pieter and Mommer, Liesje",
@@ -188,7 +188,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "30--50",
         "year": "2012",
         "doi": "10.1111/j.1469-8137.2011.03952.x",
-    }),
+    }, tags=["biology"]),
 
     # ========== Theses ==========
     Reference("phdthesis", "clarkson1985algorithms", {
@@ -198,14 +198,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Stanford, CA",
         "year": "1985",
         "note": "AAT 8506171",
-    }),
+    }, tags=["algorithms", "computational geometry"]),
     Reference("phdthesis", "spector1983analysis", {
         "author": "Spector, Phil",
         "title": "Analysis of Long Time Series",
         "school": "Texas A&M University",
         "address": "College Station, TX",
         "year": "1983",
-    }),
+    }, tags=["statistics"]),
     Reference("mastersthesis", "gundaliya2000optimal", {
         "author": "Gundaliya, P. J.",
         "title": "Optimal Design of Bus Transit Network Using Genetic Algorithm",
@@ -213,7 +213,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Bombay, India",
         "year": "2000",
         "type": "M.Tech. Dissertation",
-    }),
+    }, tags=["genetic algorithms", "optimization"]),
     Reference("mastersthesis", "carvalho2002epidemiologia", {
         "author": "Madeira de Carvalho, Luis Manuel",
         "title": "Epidemiologia e Controlo da Estrongilidose em Diferentes Sistemas "
@@ -228,14 +228,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "school": "Stanford University",
         "address": "Stanford, CA",
         "year": "1969",
-    }),
+    }, tags=["classic", "robotics"]),
     Reference("phdthesis", "brost1991analysis", {
         "author": "Brost, Randy C.",
         "title": "Analysis and Planning of Planar Robotic Manipulation Tasks",
         "school": "Carnegie Mellon University",
         "address": "Pittsburgh, PA",
         "year": "1991",
-    }),
+    }, tags=["robotics"]),
     Reference("mastersthesis", "lee2020design", {
         "author": "Lee, Minho",
         "title": "Design and Implementation of a Low-Cost IoT Sensor Node for Smart Agriculture",
@@ -243,14 +243,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Seoul, South Korea",
         "year": "2020",
         "type": "Master's thesis",
-    }),
+    }, tags=["IoT"]),
     Reference("phdthesis", "zhang2018deep", {
         "author": "Zhang, Wei",
         "title": "Deep Reinforcement Learning for Autonomous Navigation in Unknown Environments",
         "school": "Tsinghua University",
         "address": "Beijing, China",
         "year": "2018",
-    }),
+    }, tags=["machine learning", "robotics", "to read"]),
 
     # ========== Conference papers ==========
     Reference("inproceedings", "andler1979predicate", {
@@ -264,7 +264,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "San Antonio, TX",
         "publisher": "ACM",
         "doi": "10.1145/567752.567774",
-    }),
+    }, tags=["programming languages"]),
     Reference("inproceedings", "rodriguez2016development", {
         "author": "Rodriguez-de-Dios, Isabel and Igartua, Juan-José and "
                   "González-Vázquez, Alejandro",
@@ -276,7 +276,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "publisher": "ACM",
         "address": "New York",
         "doi": "10.1145/3012430.3012648",
-    }),
+    }, tags=["digital literacy"]),
     Reference("inproceedings", "stanoevska2017modeling", {
         "author": "Stanoevska-Slabeva, Katarina and others",
         "title": "Modeling and Measuring Social Media Literacy of Digital Natives "
@@ -285,7 +285,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "Proceedings of the International Conference on Information Systems (ICIS 2017)",
         "year": "2017",
         "address": "Seoul, South Korea",
-    }),
+    }, tags=["digital literacy", "social media"]),
     Reference("inproceedings", "oller1991predictive", {
         "author": "Ollero, Anibal and Amidi, Omead",
         "title":
@@ -295,7 +295,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "1081--1086",
         "year": "1991",
         "address": "Pisa, Italy",
-    }),
+    }, tags=["control theory", "robotics"]),
     Reference("inproceedings", "pratt1995series", {
         "author": "Pratt, Gill A. and Williamson, Matthew M.",
         "title": "Series Elastic Actuators",
@@ -305,7 +305,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "year": "1995",
         "address": "Pittsburgh, PA",
         "publisher": "IEEE",
-    }),
+    }, tags=["robotics"]),
     Reference("inproceedings", "riener2005patient", {
         "author": "Riener, Robert and Lünenburger, Lars and Jezernik, Saso and "
                   "Anderschitz, Martin and Colombo, Gery and Dietz, Volker",
@@ -316,7 +316,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "number": "3",
         "pages": "380--394",
         "year": "2005",
-    }),
+    }, tags=["rehabilitation", "robotics"]),
     Reference("inproceedings", "rubenstein2014programmable", {
         "author": "Rubenstein, Michael and Cornejo, Alejandro and Nagpal, Radhika",
         "title": "Programmable Self-Assembly in a Thousand-Robot Swarm",
@@ -325,7 +325,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "number": "6198",
         "pages": "795--799",
         "year": "2014",
-    }),
+    }, tags=["robotics", "swarm robotics"]),
     Reference("inproceedings", "damaceno2022towards", {
         "author": "Damaceno, K. and Nakagawa, E. Y. and Braga, R.",
         "title": "Towards an Understanding of Technical Debt in Reference Architectures",
@@ -333,7 +333,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "pages": "257--262",
         "year": "2022",
         "doi": "10.1145/3555228.3555270",
-    }),
+    }, tags=["reference architecture", "technical debt"]),
     Reference("inproceedings", "galster2011empirically", {
         "author": "Galster, Matthias and Avgeriou, Paris",
         "title": "Empirically-Grounded Reference Architectures: A Proposal",
@@ -344,7 +344,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "year": "2011",
         "publisher": "ACM",
         "doi": "10.1145/2000259.2000285",
-    }),
+    }, tags=["reference architecture", "software architecture"]),
     Reference("inproceedings", "doane1990expertise", {
         "author": "Doane, Stephanie M. and Pellegrino, James W. and Klatzky, Roberta L.",
         "title": "Expertise in a Computer Operating System: Conceptualization and Performance",
@@ -353,7 +353,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "number": "2",
         "pages": "267--304",
         "year": "1990",
-    }),
+    }, tags=["HCI"]),
 
     # ========== Technical reports ==========
     Reference("techreport", "harel1978logics", {
@@ -371,7 +371,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Pittsburgh, PA",
         "year": "2000",
         "number": "CMU/SEI-2000-TR-004",
-    }),
+    }, tags=["software architecture"]),
     Reference("techreport", "lobovikov2007world", {
         "author": 
         "Lobovikov, Maxim and Paudel, Shyam and Piazza, Marco and Ren, Hong and Wu, Junqi",
@@ -382,7 +382,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "year": "2007",
         "type": "Non-Wood Forest Products Working Document",
         "number": "18",
-    }),
+    }, tags=["bamboo"]),
     Reference("techreport", "lugt2009bamboo", {
         "author": "van der Lugt, Pablo and Vogtländer, Joost and Brezet, Han",
         "title": "Bamboo: A Sustainable Solution for Western Europe Design Cases, "
@@ -391,7 +391,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Beijing, China",
         "year": "2009",
         "type": "Technical Report",
-    }),
+    }, tags=["bamboo", "sustainability"]),
     Reference("techreport", "oecd2023shaping", {
         "author": "OECD",
         "title": "Shaping Digital Education: Enabling Factors for Quality, Equity and Efficiency",
@@ -399,7 +399,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "address": "Paris",
         "year": "2023",
         "doi": "10.1787/bac4dc9f-en",
-    }),
+    }, tags=["education"]),
     Reference("techreport", "reder2017european", {
         "author": "Reder, Christine",
         "title": "European Framework for the Digital Competence of Educators: DigCompEdu",
@@ -408,14 +408,14 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "year": "2017",
         "series": "EUR -- Scientific and Technical Research Series",
         "volume": "28775",
-    }),
+    }, tags=["digital literacy", "education"]),
     Reference("techreport", "ictliteracy2002digital", {
         "author": "International ICT Literacy Panel",
         "title": "Digital Transformation: A Framework for ICT Literacy",
         "institution": "Educational Testing Service",
         "address": "Princeton, NJ",
         "year": "2002",
-    }),
+    }, tags=["digital literacy"]),
     Reference("techreport", "paudyal2022ecosystem", {
         "author": "Paudyal, Kiran and Yanxia, Li and Long, Trinh Thang and Adhikari, "
                   "Shyam and Lama, Sudarshan and Bhatta, Kishor Prasad",
@@ -424,7 +424,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "institution": "International Network for Bamboo and Rattan (INBAR)",
         "address": "Beijing, China",
         "year": "2022",
-    }),
+    }, tags=["bamboo", "sustainability"]),
     Reference("techreport", "naithani2010genetic", {
         "author": "Naithani, S. and Pande, P. K.",
         "title": "Genetic Improvement and Conservation of Genetic Resources of Some "
@@ -441,7 +441,7 @@ DEMO_REFERENCES =   [ Reference("book", "knuth2009art", {
         "institution": "International Organization for Standardization",
         "address": "Geneva, Switzerland",
         "year": "2019",
-    }),
+    }, tags=["software architecture", "standard"]),
 ]
 
 

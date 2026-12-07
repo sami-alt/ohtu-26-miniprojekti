@@ -47,6 +47,18 @@ Search Sources By
     [Arguments]    ${field}    ${value}
     Search Sources  ${field}:"${value}"
 
+Try To Add Tag
+    [Arguments]    ${citation_key}    ${tag}
+    Search Sources By  citation_key  ${citation_key}
+    Click  button:has-text("Add Tag")
+    Fill Text  dialog[open] input[name="tag"]  ${tag}
+    Click  dialog[open] button >> text=Add
+
+Add Tag
+    [Arguments]    ${citation_key}    ${tag}
+    Try To Add Tag  ${citation_key}  ${tag}
+    Get Text  .flash-success  *=  Tag '${tag}' added
+
 Add Tricky Book
     Add Source  book  oberg500
     ...  author=Åsa Öberg and Seán O'Brien
