@@ -1,0 +1,11 @@
+[run]
+branch = True
+source = src
+omit =
+    src/tests/*
+    src/index.py
+    src/config.py
+
+[report]
+show_missing = True
+skip_empty = True

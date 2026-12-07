@@ -27,12 +27,3 @@ dev = [
 
 [tool.uv]
 package = false
-
-[tool.coverage.run]
-branch = true
-source = ["src"]
-omit = ["src/tests/*", "src/index.py", "src/config.py"]
-
-[tool.coverage.report]
-show_missing = true
-skip_empty = true
