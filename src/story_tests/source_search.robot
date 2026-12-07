@@ -68,6 +68,29 @@ Escape closes the field suggestions
     ${list_states}=  Get Element States  id=search-fields
     Should Contain  ${list_states}  hidden
 
+Ctrl+K jumps to the search field
+    [Tags]  story98
+    Go To  ${HOME_URL}
+    Get Element States  id=search-help  contains  visible
+    Click  .page-heading h2
+    Get Element States  id=search-query  not contains  focused
+    Keyboard Key  press  ControlOrMeta+k
+    Get Element States  id=search-query  contains  focused
+
+A search with no matches leaves the caret at the end of the query
+    [Tags]  story98
+    Add filtering source fixtures
+    Search Sources  FilterBookAlphaX
+    Get Text  body  *=  No matching sources found.
+    Get Element States  id=search-query  contains  focused
+    Get Attribute  id=search-query  aria-expanded  ==  false
+    Keyboard Key  press  Backspace
+    Keyboard Key  press  Enter
+    ${references}=  Get Text  .references
+    Should Contain  ${references}  FilterBookAlpha
+    Should Not Contain  ${references}  FilterArticleBeta
+    Get Element States  id=search-query  not contains  focused
+
 Sources can be filtered by author
     [Tags]  story17
     Add filtering source fixtures

@@ -31,5 +31,4 @@ class TestReferenceRepository(unittest.TestCase):
         with app.app_context():
             field_types = reftyrep.get_field_types()
             comp = set(chain.from_iterable((rt.fields for rt in reftyrep.get_reference_types())))
-            comp.update(("type", "citation_key"))
             self.assertCountEqual(field_types, comp)

@@ -4,10 +4,9 @@ from flask import Response, abort, flash, jsonify, redirect, render_template, re
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
-from db_helper import reset_db, seed_db, seed_demo_db
+from db_helper import reset_db, seed_demo_db
 from entities.reference import Reference
 from entities.reference import references_to_bibtex
-from entities.search_query import SearchQuery
 from repositories.reference_repository import (
     REFERENCES_PER_PAGE,
     count_references,
@@ -27,25 +26,14 @@ from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
 )
-from search import (
-    filled_filters,
-    filters_from_args,
-    filters_to_args,
-    parse_query,
-    query_from_args,
-    search_fields,
-)
+from search import parse_query, search_fields
 
 CITATION_KEY_REGEX = r"[\w\-]+"
 
 
 def _search_from_request():
-    if "q" in request.args:
-        query = request.args.get("q", "").strip()
-        return parse_query(query), ({"q": query} if query else {})
-
-    filters = filled_filters(filters_from_args(request.args))
-    return SearchQuery(field_filters=filters), filters_to_args(filters)
+    query = request.args.get("q", "").strip()
+    return parse_query(query), ({"q": query} if query else {})
 
 
 def _render_source_form(source_type_name=None):
@@ -117,21 +105,6 @@ def index():
         current_page=page,
         total_pages=total_pages,
     )
-
-
-@app.route("/api/references", methods=["GET"])
-def search_references():
-    references = get_references_matching(query_from_args(request.args))
-    return jsonify({
-        "references": [
-            {
-                "type": reference.type,
-                "citation_key": reference.citation_key,
-                "fields": reference.fields,
-            }
-            for reference in references
-        ],
-    })
 
 
 @app.route("/new_source", methods=["GET"])
@@ -228,11 +201,6 @@ def delete_reference_by_citation_key(citation_key):
         return redirect("/")
 
 
-@app.route("/seed")
-def seed_database():
-    seed_db()
-    return redirect("/")
-
 @app.route("/seed_demo")
 def seed_demo_database():
     seed_demo_db()
@@ -275,6 +243,7 @@ def delete_tag_from_reference(citation_key):
 @app.route("/export")
 def export_bibtex():
     search, search_args = _search_from_request()
+    query = request.args.get("q", "").strip()
     references = get_references_matching(search)
     if not references:
         flash("No sources to export.")
@@ -283,6 +252,7 @@ def export_bibtex():
         "export.html",
         bibtex=references_to_bibtex(references),
         download_url=url_for("download_bibtex", **search_args),
+        query=query,
         search=search,
         exported_count=len(references),
         total_count=count_references(),

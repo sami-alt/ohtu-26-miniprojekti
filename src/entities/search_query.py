@@ -14,10 +14,3 @@ class SearchQuery:
 
     def is_empty(self) -> bool:
         return not self.terms and not self.field_filters
-
-    def describe(self) -> str:
-        field_filters = [f"{field}: {value}" for field, value in self.field_filters]
-        return ", ".join([*self.terms, *field_filters])
-
-    def __str__(self) -> str:
-        return self.describe()

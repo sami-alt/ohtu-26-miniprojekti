@@ -1,39 +1,18 @@
 import re
-from werkzeug.datastructures import MultiDict
 from entities.search_query import SearchQuery
 from repositories.reference_type_repository import get_field_count, get_field_types
-
-
-def filters_from_args(args: MultiDict[str, str]) -> list[tuple[str, str]]:
-    """Field/value pairs sent by the search form."""
-    return list(zip(args.getlist("field"), args.getlist("value")))
-
-
-def filled_filters(filters: list[tuple[str, str]]) -> list[tuple[str, str]]:
-    """Filters that narrow the search, so pairs with an empty field or value are dropped."""
-    return [
-        (field.strip(), value.strip())
-        for field, value in filters
-        if field.strip() and value.strip()
-    ]
-
-
-def filters_to_args(filters: list[tuple[str, str]]) -> dict[str, list[str]]:
-    """Query string arguments that repeat the given search in another URL."""
-    return {
-        "field": [field for field, _ in filters],
-        "value": [value for _, value in filters],
-    }
-
 
 # field:"quoted value", field:value, "quoted value" or a plain word
 # First, optionally normal chars with :, then either quoted or non-whitespace chars
 QUERY_TOKEN_REGEX = re.compile(r'(?:(\w+):)?(?:"([^"]*)"?|(\S*))')
 
+SOURCE_FIELDS = ("type", "citation_key")
+
 
 def search_fields() -> list[str]:
-    """Fields a search can be narrowed to with a field:value prefix."""
-    return sorted(get_field_types(), key=get_field_count, reverse=True)
+    """Fields a search can be narrowed to with a field:value prefix, most common first."""
+    fields = set(get_field_types()).union(SOURCE_FIELDS)
+    return sorted(fields, key=lambda field: (-get_field_count(field), field))
 
 
 def parse_query(query: str) -> SearchQuery:
@@ -63,29 +42,4 @@ def parse_query(query: str) -> SearchQuery:
         else:
             # Empty value, explicitly ignore this term
             pass
-    return search
-
-
-def query_from_args(args: MultiDict[str, str]) -> SearchQuery:
-    """Take request.args and turn it into a SearchQuery object.
-
-    Field filters are sent as repeated ?field=...&value=... pairs,
-    other query string arguments are treated as terms.
-    """
-    pairs = [
-        (field, value)
-        for field, values in args.lists()
-        # "field" and "value" are handled separately below
-        if field not in ("field", "value")
-        for value in values
-    ]
-    pairs += zip(args.getlist("field"), args.getlist("value"))
-
-    search = SearchQuery()
-    for field, value in pairs:
-        field, value = field.strip(), value.strip()
-        if field and value:
-            search.field_filters.append((field, value))
-        elif value:
-            search.terms.append(value)
     return search

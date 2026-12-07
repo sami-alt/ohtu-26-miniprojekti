@@ -1,5 +1,7 @@
-{% extends "layout.html" %} {% block title %} Reference app {% endblock %} {% block
-body %}
+{% extends "layout.html" %}
+{% block title %}Reference app{% endblock %}
+{% block main_class %}references-page{% endblock %}
+{% block body %}
 
 <div class="page-heading">
   <h2>References</h2>
@@ -11,7 +13,8 @@ body %}
   <div class="search-bar">
     <div class="search-combobox">
       <input type="search" id="search-query" name="q" value="{{ query }}" autocomplete="off" role="combobox"
-        aria-autocomplete="list" aria-expanded="false" aria-controls="search-fields" aria-describedby="search-help">
+        aria-autocomplete="list" aria-expanded="false" aria-controls="search-fields" aria-keyshortcuts="Control+K"
+        aria-describedby="{% if no_matching_sources %}no-matching-sources {% endif %}search-help">
       <ul id="search-fields" class="search-suggestions" role="listbox" aria-label="Search by field" hidden>
         {% for field in search_fields %}
         <li id="search-field-{{ field }}" role="option" aria-selected="false" data-field="{{ field }}">{{ field }}:</li>
@@ -23,62 +26,71 @@ body %}
     <a class="button secondary" href="{{ url_for('index') }}">Clear search</a>
     {% endif %}
   </div>
+  <p id="search-help" class="search-help">
+    Press
+    <kbd class="kbd-group">
+      <kbd class="kbd" id="search-shortcut-modifier">Ctrl</kbd>
+      <span>+</span>
+      <kbd class="kbd">K</kbd></kbd>
+    to jump to search
+  </p>
 </form>
 
 {% if references %}
-<ol class="references">
-  {% for reference in references %}
-  <li>
-    <dl>
-      <dt>Key</dt>
-      <dd><code>{{ reference.citation_key }}</code></dd>
-      <dt>Type</dt>
-      <dd>{{ reference.type }}</dd>
-      {% for name, value in reference.fields.items() if value %}
-      <dt>{{ name | capitalize }}</dt>
-      <dd>{{ value }}</dd>
-      {% endfor %}
-    </dl>
-    {% if reference.tags %}
-    <ul class="tag-list">
-      {% for tag in reference.tags %}
-      <li>
-        <span class="tag">{{ tag }}</span>
-        <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post"
-          onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
-          <input type="hidden" name="tag_name" value="{{ tag }}">
-          <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+  <ol class="references">
+    {% for reference in references %}
+    {% set title = reference.fields.get('title') %}
+    <li>
+      <h3>{{ title or reference.citation_key }}</h3>
+      <dl>
+        {% if title %}
+          <dt>Key</dt>
+          <dd><code>{{ reference.citation_key }}</code></dd>
+        {% endif %}
+        <dt>Type</dt>
+        <dd>{{ reference.type }}</dd>
+        {% for name, value in reference.fields.items() if value and name != 'title' %}
+          <dt>{{ name | capitalize }}</dt>
+          <dd>{{ value }}</dd>
+        {% endfor %}
+      </dl>
+      {% if reference.tags %}
+        <ul class="tag-list">
+          {% for tag in reference.tags %}
+            <li>
+              <span class="tag">{{ tag }}</span>
+              <form action="{{ url_for('delete_tag_from_reference', citation_key=reference.citation_key) }}" method="post" 
+              onsubmit="return confirm('Are you sure you want to delete {{ tag }} tag');">
+                <input type="hidden" name="tag_name" value="{{ tag }}">
+                <button class="tag-remove" type="submit" aria-label="Remove {{ tag }}">X</button>
+              </form>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">No tags</p>
+      {% endif %}
+      <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
+      <dialog class="tag-dialog" id="add_tag_{{ loop.index }}">
+        <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
+          <label for="tag_{{ loop.index }}">Tag:</label>
+          <input type="text" id="tag_{{ loop.index }}" name="tag">
+          <button type="submit" formmethod="dialog">Cancel</button>
+          <button id="confirm" type="submit" value="default">Add</button>
         </form>
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p>No tags</p>
-    {% endif %}
-    <button type="button" command="show-modal" commandfor="add_tag_{{ loop.index }}">Add Tag</button>
-    <dialog id="add_tag_{{ loop.index }}">
-      <form action="/add_tag_to_reference/{{ reference.citation_key }}" method="post">
-        <label for="tag_{{ loop.index }}">Tag:</label>
-        <input type="text" id="tag_{{ loop.index }}" name="tag">
-        <button type="submit" formmethod="dialog">Cancel</button>
-        <button id="confirm" type="submit" value="default">Add</button>
-        <menu>
-        </menu>
+      </dialog>
+      <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
+        <button type="submit">Modify</button>
       </form>
-
-    </dialog>
-    <form action="/modify_reference_by_citation_key/{{ reference.citation_key }}" method="post">
-      <button type="submit">Modify</button>
-    </form>
-    <form action="/delete_reference_by_citation_key/{{ reference.citation_key }}" method="post"
-      onsubmit="return confirm('Are you sure you want to delete this reference?');">
-      <button class="danger" type="submit">Delete</button>
-    </form>
-  </li>
-  {% endfor %}
-</ol>
+      <form action="/delete_reference_by_citation_key/{{ reference.citation_key }}" method="post"
+            onsubmit="return confirm('Are you sure you want to delete this reference?');">
+        <button class="danger" type="submit">Delete</button>
+      </form>
+    </li>
+    {% endfor %}
+  </ol>
 {% elif no_matching_sources %}
-<p class="muted">No matching sources found.</p>
+<p id="no-matching-sources" class="muted">No matching sources found.</p>
 {% else %}
 <p class="muted">No sources available.</p>
 {% endif %}
@@ -130,8 +142,8 @@ body %}
   function openList() {
     const word = wordBeforeCaret().toLowerCase();
     for (const option of fieldOptions) {
-      // Hide options when it has : (already a field prefix) or doesn't start with current word
-      option.hidden = word.includes(":") || !option.dataset.field.startsWith(word);
+      // Hide options when it has : (already a field prefix) or doesn't include current word.
+      option.hidden = word.includes(":") || !option.dataset.field.includes(word)
     }
 
     // Always clear the active option when opening thelist
@@ -192,6 +204,11 @@ body %}
     closeList();
   }
 
+  function focusSearchAtEnd() {
+    searchInput.focus();
+    searchInput.setSelectionRange(searchInput.value.length, searchInput.value.length);
+  }
+
   searchInput.addEventListener("focus", openList);
   searchInput.addEventListener("click", openList);
   searchInput.addEventListener("input", openList);
@@ -221,6 +238,27 @@ body %}
       choose(option);
     }
   });
+
+  const isMac = /mac|iphone|ipad/i.test(navigator.userAgentData?.platform ?? navigator.platform);
+  if (isMac) {
+    document.getElementById("search-shortcut-modifier").textContent = "⌘";
+    searchInput.setAttribute("aria-keyshortcuts", "Meta+K");
+  }
+
+  document.addEventListener("keydown", (event) => {
+    const modifier = isMac ? event.metaKey : event.ctrlKey;
+    if (modifier && !event.altKey && !event.shiftKey && event.key.toLowerCase() === "k") {
+      event.preventDefault();
+      focusSearchAtEnd();
+      openList();
+    }
+  });
+
+  // Focus back on the search when no results
+  if (document.getElementById("no-matching-sources")) {
+    focusSearchAtEnd();
+    closeList();
+  }
 </script>
 {% if total_pages > 1 %}
 <nav class="pagination" aria-label="Reference pages">

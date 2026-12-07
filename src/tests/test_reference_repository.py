@@ -5,6 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from config import db, app
 from db_helper import setup_db
 from entities.reference import Reference
+from entities.search_query import SearchQuery
 import repositories.reference_repository as refrep
 
 class TestReferenceRepository(unittest.TestCase):
@@ -78,6 +79,42 @@ class TestReferenceRepository(unittest.TestCase):
             res = refrep.get_references_by_type("article")
             cmp = filter(lambda x: x.type == "article", self.test_refs)
             self.assertSequenceEqual(res, list(cmp))
+
+    def test_get_matching_term_searches_every_field(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            res = refrep.get_references_matching(SearchQuery(terms=["example press"]))
+            self.assertEqual([ref.citation_key for ref in res], ["doe2023"])
+
+    def test_get_matching_needs_every_term_and_filter_to_match(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            search = SearchQuery(terms=["example"], field_filters=[("year", "2025")])
+            res = refrep.get_references_matching(search)
+            self.assertEqual([ref.citation_key for ref in res], ["lee2025"])
+
+    def test_get_matching_empty_search_returns_everything(self):
+        with app.app_context():
+            for ref in self.test_refs:
+                refrep.add_reference(ref)
+            res = refrep.get_references_matching(SearchQuery())
+            self.assertEqual(len(res), len(self.test_refs))
+
+    def test_get_matching_type_matches_source_type_and_type_field(self):
+        with app.app_context():
+            refrep.add_reference(Reference("mastersthesis", "virtanen2020", {
+                "author": "Aino Virtanen",
+                "title": "Example Thesis",
+                "school": "University of Helsinki",
+                "year": "2020",
+                "type": "Pro gradu",
+            }))
+            for value in ("mastersthesis", "pro gradu"):
+                search = SearchQuery(field_filters=[("type", value)])
+                res = refrep.get_references_matching(search)
+                self.assertEqual([ref.citation_key for ref in res], ["virtanen2020"])
 
     def test_update(self):
         with app.app_context():

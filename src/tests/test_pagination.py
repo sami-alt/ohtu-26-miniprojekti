@@ -35,6 +35,31 @@ class TestPagination(unittest.TestCase):
 
         self.assertIn("href=\"/?q=matching&amp;page=2\"", page)
 
+    def test_search_pagination_only_shows_matches_and_counts_match_pages(self):
+        with app.app_context():
+            for number in range(7):
+                add_reference(Reference(
+                    "book",
+                    f"other{number}",
+                    {"title": f"Unrelated record {number}"},
+                ))
+
+        first_page = self.client.get("/?q=matching&page=1").get_data(as_text=True)
+        second_page = self.client.get("/?q=matching&page=2").get_data(as_text=True)
+
+        self.assertIn("Page 1 of 2", first_page)
+        self.assertIn("record0", first_page)
+        self.assertIn("record4", first_page)
+        self.assertNotIn("record5", first_page)
+        self.assertNotIn("Unrelated record", first_page)
+
+        self.assertIn("Page 2 of 2", second_page)
+        self.assertIn("record5", second_page)
+        self.assertIn("record6", second_page)
+        self.assertNotIn("record0", second_page)
+        self.assertNotIn("Unrelated record", second_page)
+        self.assertNotIn("Next page", second_page)
+
     def test_invalid_page_redirects_to_first_page(self):
         response = self.client.get("/?page=invalid")
 
