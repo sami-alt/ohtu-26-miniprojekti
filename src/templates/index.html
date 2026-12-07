@@ -260,5 +260,15 @@
     closeList();
   }
 </script>
-
+{% if total_pages > 1 %}
+<nav class="pagination" aria-label="Reference pages">
+  {% if previous_page_url %}
+  <a class="button" href="{{ previous_page_url }}">Prev page</a>
+  {% endif %}
+  <p>Page {{ current_page }} of {{ total_pages }}</p>
+  {% if next_page_url %}
+  <a class="button" href="{{ next_page_url }}">Next page</a>
+  {% endif %}
+</nav>
+{% endif %}
 {% endblock %}

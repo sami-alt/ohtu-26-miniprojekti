@@ -7,6 +7,8 @@ from entities.reference import Reference
 from entities.search_query import SearchQuery
 import repositories.tag_repository as tagrep
 
+REFERENCES_PER_PAGE = 5
+
 
 def get_reference(citation_key: str) -> Reference | None:
     """Get a reference from the repository."""
@@ -40,6 +42,23 @@ def get_references() -> list[Reference]:
             )
             for row in db.session.execute(ref_query).fetchall()
         ]
+
+def get_references_paginated(offset: int = 0) -> list[Reference]:
+    """Get all references from ther repository."""
+    with db.session.begin():
+        ref_query = text(
+            "SELECT reference_type, citation_key FROM reference_entries "
+            "ORDER BY citation_key LIMIT :limit OFFSET :offset"
+        )
+
+        return [Reference(
+            type=row[0],
+            citation_key=row[1],
+            fields=_get_fields(row[1]),
+            tags=[tag.tag_name for tag in tagrep.get_tags_for_reference(row[1])]
+        ) for row in db.session.execute(
+            ref_query, {"limit": REFERENCES_PER_PAGE, "offset": offset}
+        ).fetchall()]
 
 
 def count_references() -> int:
