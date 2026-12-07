@@ -5,17 +5,91 @@ Suite Teardown   Close Browser
 Test Setup       Reset Database
 
 *** Test Cases ***
-Source filtering controls are available on the home page
-    [Tags]  story17
+Search field suggestions list every searchable field
+    [Tags]  story17  story98
     Go To  ${HOME_URL}
-    ${field_states}=  Get Element States  select[name="field"]
-    Should Contain  ${field_states}  visible
-    ${value_states}=  Get Element States  input[name="value"]
-    Should Contain  ${value_states}  visible
-    Get Text  body  *=  Clear filters
+    ${search_states}=  Get Element States  id=search-query
+    Should Contain  ${search_states}  visible
     FOR  ${field}  IN  author  title  publisher  year  journal  volume  number  pages  booktitle  type
-        Get Element Count  select[name="field"] >> option[value="${field}"]  ==  1
+        Get Element Count  id=search-fields >> [role="option"][data-field="${field}"]  ==  1
     END
+
+A plain word searches every field
+    [Tags]  story98
+    Add filtering source fixtures
+    Search Sources  FilterJournalBeta
+    ${references}=  Get Text  .references
+    Should Contain  ${references}  FilterArticleBeta
+    Should Not Contain  ${references}  FilterBookAlpha
+    Should Not Contain  ${references}  FilterPaperGamma
+
+Several plain words must all match
+    [Tags]  story98
+    Add filtering source fixtures
+    Search Sources  Gamma 2033
+    ${references}=  Get Text  .references
+    Should Contain  ${references}  FilterPaperGamma
+    Should Not Contain  ${references}  FilterBookAlpha
+    Should Not Contain  ${references}  FilterArticleBeta
+
+A field suggestion can be chosen with the keyboard
+    [Tags]  story98
+    Add filtering source fixtures
+    Go To  ${HOME_URL}
+    Click  id=search-query
+    Keyboard Input  type  ye
+    Keyboard Key  press  ArrowDown
+    Get Attribute  id=search-query  aria-activedescendant  ==  search-field-year
+    Keyboard Key  press  Enter
+    Get Property  id=search-query  value  ==  year:
+    Get Attribute  id=search-query  aria-expanded  ==  false
+    Keyboard Input  type  2032
+    Keyboard Key  press  Enter
+    ${references}=  Get Text  .references
+    Should Contain  ${references}  FilterArticleBeta
+    Should Not Contain  ${references}  FilterBookAlpha
+    Should Not Contain  ${references}  FilterPaperGamma
+
+A field suggestion can be chosen with the mouse
+    [Tags]  story98
+    Go To  ${HOME_URL}
+    Click  id=search-query
+    Click  id=search-field-author
+    Get Property  id=search-query  value  ==  author:
+    Get Attribute  id=search-query  aria-expanded  ==  false
+
+Escape closes the field suggestions
+    [Tags]  story98
+    Go To  ${HOME_URL}
+    Click  id=search-query
+    Get Attribute  id=search-query  aria-expanded  ==  true
+    Keyboard Key  press  Escape
+    Get Attribute  id=search-query  aria-expanded  ==  false
+    ${list_states}=  Get Element States  id=search-fields
+    Should Contain  ${list_states}  hidden
+
+Ctrl+K jumps to the search field
+    [Tags]  story98
+    Go To  ${HOME_URL}
+    Get Element States  id=search-help  contains  visible
+    Click  .page-heading h2
+    Get Element States  id=search-query  not contains  focused
+    Keyboard Key  press  ControlOrMeta+k
+    Get Element States  id=search-query  contains  focused
+
+A search with no matches leaves the caret at the end of the query
+    [Tags]  story98
+    Add filtering source fixtures
+    Search Sources  FilterBookAlphaX
+    Get Text  body  *=  No matching sources found.
+    Get Element States  id=search-query  contains  focused
+    Get Attribute  id=search-query  aria-expanded  ==  false
+    Keyboard Key  press  Backspace
+    Keyboard Key  press  Enter
+    ${references}=  Get Text  .references
+    Should Contain  ${references}  FilterBookAlpha
+    Should Not Contain  ${references}  FilterArticleBeta
+    Get Element States  id=search-query  not contains  focused
 
 Sources can be filtered by author
     [Tags]  story17
@@ -110,26 +184,20 @@ Sources can be filtered by source type
 Multiple filters show only sources matching every condition
     [Tags]  story17
     Add combined filter fixtures
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"] >> nth=0  value  author
-    Fill Text  input[name="value"] >> nth=0  FilterSharedAuthor
-    Click  text=Add filter
-    Select Options By  select[name="field"] >> nth=1  value  year
-    Fill Text  input[name="value"] >> nth=1  2041
-    Click  text=Search
+    Search Sources  author:FilterSharedAuthor year:2041
     ${references}=  Get Text  .references
     Should Contain  ${references}  FilterAndMatch
     Should Not Contain  ${references}  FilterAndWrongYear
     Should Not Contain  ${references}  FilterAndWrongAuthor
 
-Clear filters restores the complete source listing
+Clear search restores the complete source listing
     [Tags]  story17
     Add filtering source fixtures
     Search Sources By  author  Mira AuthorNorth
     ${filtered_references}=  Get Text  .references
     Should Contain  ${filtered_references}  FilterBookAlpha
     Should Not Contain  ${filtered_references}  FilterArticleBeta
-    Click  text=Clear filters
+    Click  text=Clear search
     ${all_references}=  Get Text  .references
     Should Contain  ${all_references}  FilterBookAlpha
     Should Contain  ${all_references}  FilterArticleBeta

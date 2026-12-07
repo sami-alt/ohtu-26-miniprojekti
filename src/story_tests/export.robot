@@ -187,7 +187,7 @@ Export after a search tells how many of all sources are exported
     ...  year=1999
     Search Sources By  author  Martin
     Click  text=Export BibTeX
-    Get Text  id=export-summary  ==  1 of 2 sources, filtered by author: Martin. Export all 2
+    Get Text  id=export-summary  ==  1 of 2 sources, filtered by author:"Martin". Export all 2
 
 Export all after a search exports every source
     Add Source  book  martin08
