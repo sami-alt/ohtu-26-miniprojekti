@@ -37,12 +37,15 @@ Add Source
     # A saved source redirects home. Fails here if the form was not accepted.
     Get Url  ==  ${HOME_URL}/
 
+Search Sources
+    [Arguments]    ${query}
+    Go To  ${HOME_URL}
+    Fill Text  id=search-query  ${query}
+    Click  button >> text=Search
+
 Search Sources By
     [Arguments]    ${field}    ${value}
-    Go To  ${HOME_URL}
-    Select Options By  select[name="field"]  value  ${field}
-    Fill Text  input[name="value"]  ${value}
-    Click  text=Search
+    Search Sources  ${field}:"${value}"
 
 Add Tricky Book
     Add Source  book  oberg500
