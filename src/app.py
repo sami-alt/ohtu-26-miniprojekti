@@ -104,6 +104,7 @@ def index():
         ),
         current_page=page,
         total_pages=total_pages,
+        offset=offset,
     )
 
 

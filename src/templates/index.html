@@ -37,7 +37,7 @@
 </form>
 
 {% if references %}
-  <ol class="references">
+  <ol class="references" start="{{ offset + 1 }}">
     {% for reference in references %}
     {% set title = reference.fields.get('title') %}
     <li>
