@@ -7,16 +7,16 @@ Test Setup       Reset Database
 *** Test Cases ***
 
 Add Tag button opens a form where a tag can be entered
-    Go To  ${HOME_URL}/seed_demo
-    Click  button:has-text("Add Tag") >> nth=0
+    Add Untagged Source
+    Click  button:has-text("Add Tag")
     Wait For Elements State  dialog[open]  visible
     Fill Text  dialog[open] input[name="tag"]  example-tag
     ${tag}=  Get Property  dialog[open] input[name="tag"]  value
     Should Be Equal  ${tag}  example-tag
-    
+
 Tag can be added through the dialog
-    Go To  ${HOME_URL}/seed_demo
-    Click  button:has-text("Add Tag") >> nth=0
+    Add Untagged Source
+    Click  button:has-text("Add Tag")
     Fill Text  dialog[open] input[name="tag"]  added-tag
     Click  dialog[open] button >> text=Add
     Wait For Elements State  .tag  visible
@@ -24,11 +24,27 @@ Tag can be added through the dialog
     Should Be Equal  ${tag}  added-tag
 
 Tag can be removed with its X button
-    Go To  ${HOME_URL}/seed_demo
-    Click  button:has-text("Add Tag") >> nth=0
-    Fill Text  dialog[open] input[name="tag"]  removable-tag
+    Add Untagged Source
+    Click  button:has-text("Add Tag")
+    # The apostrophe must not break the confirm dialog
+    Fill Text  dialog[open] input[name="tag"]  O'Brien's notes
     Click  dialog[open] button >> text=Add
     Wait For Elements State  .tag  visible
-    Handle Future Dialogs  action=accept
-    Click  button[aria-label="Remove removable-tag"]
+    ${confirm}=  Promise To  Wait For Alert  action=accept
+    ...  text=Are you sure you want to delete O'Brien's notes tag?
+    Click  button[aria-label="Remove O'Brien's notes"]
+    Wait For  ${confirm}
     Wait For Elements State  .tag  detached
+
+Demo data comes with tags
+    Go To  ${HOME_URL}/seed_demo
+    Search Sources  tag:robotics
+    Get Element Count  .tag.active  >  1
+
+*** Keywords ***
+Add Untagged Source
+    Add Source  book  untagged2050
+    ...  author=Una Tagless
+    ...  title=Nothing Tagged Yet
+    ...  publisher=Plain Press
+    ...  year=2050

@@ -26,8 +26,9 @@ from repositories.reference_type_repository import (
 from repositories.tag_repository import (
     add_tag_to_reference,
     delete_tag_from_reference as delete_tag_record,
+    get_tag_counts,
 )
-from search import parse_query, search_fields
+from search import parse_query, search_fields, tag_filter, toggle_tag_filter
 
 from bibtex import BibtexError, parse_entry
 
@@ -57,6 +58,14 @@ def _render_modify_source_form(reference: Reference):
         reference=reference,
         reference_type=reference_type
     )
+
+
+def _tag_filter_urls(query: str, references: list[Reference]) -> dict[str, str]:
+    return {
+        tag: url_for("index", q=toggle_tag_filter(query, tag) or None)
+        for reference in references
+        for tag in reference.tags
+    }
 
 
 @app.route("/")
@@ -96,7 +105,10 @@ def index():
         "index.html",
         references=references,
         query=query,
+        search=search,
+        tag_filter_urls=_tag_filter_urls(query, references),
         search_fields=search_fields(),
+        search_tags=[(tag, tag_filter(tag), uses) for tag, uses in get_tag_counts()],
         no_matching_sources=not search.is_empty() and has_sources and not references,
         export_url=url_for("export_bibtex", **search_args),
         previous_page_url=(
@@ -221,6 +233,9 @@ def add_tag_to_reference_by_citation(citation_key):
         tag = request.form.get("tag", "").strip()
         if not tag:
             flash("Tag cannot be empty.")
+            return redirect("/")
+        if '"' in tag:
+            flash("Tag cannot contain quotation marks.")
             return redirect("/")
 
         add_tag_to_reference(citation_key, tag)

@@ -5,6 +5,7 @@ from sqlalchemy import text
 from config import db
 from entities.reference import Reference
 from entities.search_query import SearchQuery
+from entities.tag import is_tag_equal
 import repositories.tag_repository as tagrep
 
 REFERENCES_PER_PAGE = 5
@@ -84,13 +85,23 @@ def get_references_matching(search: SearchQuery) -> list[Reference]:
 
 
 def _contains_term(reference: Reference, search_term: str) -> bool:
-    """Is the term is in any reference field or the type or citation key."""
-    reference_field_values = [reference.type, reference.citation_key, *reference.fields.values()]
+    """Is the term is in any reference field, tag, or the type or citation key."""
+    reference_field_values = [
+        reference.type,
+        reference.citation_key,
+        *reference.fields.values(),
+        *reference.tags,
+    ]
     return _any_contains(reference_field_values, search_term)
 
 
 def _field_contains(reference: Reference, filter_field_name: str, filter_field_value: str) -> bool:
-    """Whether the value is in the given field of the reference."""
+    """Whether the value is in the given field of the reference.
+
+    Tag looks for a full match, not includes or startsWith.
+    """
+    if filter_field_name == "tag":
+        return any(is_tag_equal(tag, filter_field_value) for tag in reference.tags)
     if filter_field_name == "type":
         return (
             filter_field_value.casefold() in reference.type.casefold()
@@ -137,13 +148,14 @@ def _get_fields(reference_key: str) -> dict[str, str]:
 
 
 def add_reference(reference: Reference) -> None:
-    """Add a reference (including it's fields) to the repository."""
+    """Add a reference (including it's fields and tags) to the repository."""
     with db.session.begin():
         query = text("""
             INSERT INTO reference_entries (reference_type, citation_key) VALUES (:type, :key)
         """)
         db.session.execute(query, {"type": reference.type, "key": reference.citation_key})
         _add_fields(reference.citation_key, reference.fields)
+        tagrep.add_tags(reference.citation_key, reference.tags)
 
 
 def _add_fields(reference_key: str, fields: dict[str, str]) -> None:
