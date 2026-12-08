@@ -9,7 +9,7 @@
 
 [OKD-klusterilla toimiva sovellus](https://route-ohjelmistotuotanto-lahiopetus-2026-5.ext.okd-cs-test-0.k8s.cs.helsinki.fi/)
 
-[Testikattavuusraportti](https://github.com/sami-alt/ohtu-26-miniprojekti/actions/runs/46637054323/attempts/1#summary-142606217218)
+[Testikattavuusraportti](https://app.codecov.io/gh/sami-alt/ohtu-26-miniprojekti)
 
 ### Definition of Done
 
