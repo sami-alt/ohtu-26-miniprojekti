@@ -1,10 +1,11 @@
 import re
 
 from flask import Response, abort, flash, jsonify, redirect, render_template, request, url_for
+import requests
 from sqlalchemy.exc import DBAPIError
 
 from config import app, test_env
-from db_helper import reset_db, seed_demo_db
+from db_helper import reset_db, seed_demo_db, seed_large_test_db
 from entities.reference import Reference
 from entities.reference import references_to_bibtex
 from repositories.reference_repository import (
@@ -28,6 +29,8 @@ from repositories.tag_repository import (
 )
 from search import parse_query, search_fields
 
+from bibtex import BibtexError, parse_entry
+
 CITATION_KEY_REGEX = r"[\w\-]+"
 
 
@@ -42,7 +45,8 @@ def _render_source_form(source_type_name=None):
         "new_source.html",
         source_type=source_type,
         source_types=get_reference_types(),
-        CITATION_KEY_REGEX=CITATION_KEY_REGEX
+        CITATION_KEY_REGEX=CITATION_KEY_REGEX,
+        prefilled_fields={}
     )
 
 
@@ -201,6 +205,10 @@ def delete_reference_by_citation_key(citation_key):
         flash(str(error))
         return redirect("/")
 
+@app.route("/seed_large")
+def seed_large_database():
+    seed_large_test_db()
+    return redirect("/")
 
 @app.route("/seed_demo")
 def seed_demo_database():
@@ -273,6 +281,43 @@ def download_bibtex():
         headers={"Content-Disposition": "attachment; filename=references.bib"}
     )
 
+#test doi 10.1007/978-0-387-69002-5
+@app.route("/import_doi", methods=["POST"])
+def import_doi():
+    doi = request.form.get("doi", "").strip()
+    if not doi:
+        flash("DOI cannot be empty.")
+        return redirect("/")
+    try:
+        url = f"https://doi.org/{doi}"
+        headers = {"Accept": "application/x-bibtex"}
+        response = requests.get(url, headers=headers, timeout=10)
+        if response.status_code != 200:
+            flash(f"Failed to fetch BibTeX for DOI {doi}. Status code: {response.status_code}")
+            return redirect("/")
+        ref_bibtex = response.text
+        print(f"Fetched BibTeX for DOI {doi}: {ref_bibtex}")
+    except requests.RequestException as error:
+        flash(str(error))
+        return redirect("/")
+
+    try:
+        reference = parse_entry(ref_bibtex)
+    except BibtexError as error:
+        print(f"Error parsing reference: {error}")
+        flash(f"Error parsing reference: {error}")
+        return redirect("/")
+    print(f"Parsed reference: {reference}")
+    flash("DOI imported successfully.", "success")
+
+    source_type = get_reference_type(reference.type)
+    return render_template(
+        "new_source.html",
+        source_type=source_type,
+        source_types=get_reference_types(),
+        CITATION_KEY_REGEX=CITATION_KEY_REGEX,
+        prefilled_fields=reference.fields
+    )
 
 @app.route("/next_page/<page_number>")
 def next_page(page_number):

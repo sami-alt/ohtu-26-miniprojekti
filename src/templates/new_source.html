@@ -32,7 +32,13 @@ Add {% if source_type %}{{ source_type.get_display_name() }}{% else %}source{% e
       <label for="{{ field_name }}">
         {{ field_name.capitalize() }}
       </label>
-      <input type="text" id="{{ field_name }}" name="{{ field_name }}" required>
+      <input
+        type="text" 
+        id="{{ field_name }}" 
+        name="{{ field_name }}"
+        value="{{ prefilled_fields[field_name] }}" 
+        required
+      />
       <br>
     {% endfor %}
 
@@ -41,7 +47,11 @@ Add {% if source_type %}{{ source_type.get_display_name() }}{% else %}source{% e
       <label for="{{ field_name }}">
         {{ field_name.capitalize() }} <span class="muted">(optional)</span>
       </label>
-      <input type="text" id="{{ field_name }}" name="{{ field_name }}">
+      <input
+        type="text"
+        id="{{ field_name }}"
+        name="{{ field_name }}"
+      >
       <br>
     {% endfor %}
     <button type="submit">Add {{ source_type.get_display_name() }}</button>

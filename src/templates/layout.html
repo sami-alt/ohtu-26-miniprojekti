@@ -27,6 +27,7 @@
               <option value="forest">Forest</option>
             </select>
           </div>
+          <button class="transparent-button" type="button" command="show-modal" commandfor="add_doi_dialog" >Add by DOI</button>
           <a class="add-source-link" href="{{ url_for('choose_source_type') }}">Add source</a>
         </div>
       </div>
@@ -46,6 +47,14 @@
         {% endif %}
       {% endwith %}
       {% block body %}{% endblock %}
+      <dialog id="add_doi_dialog">
+        <form action="{{ url_for('import_doi') }}" method="dialog">
+          <label for="doi">DOI:</label>
+          <input type="text" id="doi" name="doi">
+          <button type="submit" formmethod="dialog">Cancel</button>
+          <button type="submit" formmethod="post">Add</button>
+        </form>
+      </dialog>
     </main>
   </body>
 </html>
