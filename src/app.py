@@ -52,7 +52,8 @@ def _render_source_form(source_type_name=None):
         "new_source.html",
         source_type=source_type,
         source_types=get_reference_types(),
-        CITATION_KEY_REGEX=CITATION_KEY_REGEX
+        CITATION_KEY_REGEX=CITATION_KEY_REGEX,
+        prefilled_fields={}
     )
 
 
@@ -301,19 +302,27 @@ def import_doi():
             return redirect("/")
         ref_bibtex = response.text
         print(f"Fetched BibTeX for DOI {doi}: {ref_bibtex}")
-        try:
-            reference = parse_entry(ref_bibtex)
-        except BibtexError as error:
-            print(f"Error parsing reference: {error}")
-            flash(f"Error parsing reference: {error}")
-            return redirect("/")
-        print(f"Parsed reference: {reference}")
-        create_reference(reference.type, reference.citation_key, reference.fields)
-        flash("DOI imported successfully.", "success")
-        return redirect("/")
     except requests.RequestException as error:
         flash(str(error))
         return redirect("/")
+
+    try:
+        reference = parse_entry(ref_bibtex)
+    except BibtexError as error:
+        print(f"Error parsing reference: {error}")
+        flash(f"Error parsing reference: {error}")
+        return redirect("/")
+    print(f"Parsed reference: {reference}")
+    flash("DOI imported successfully.", "success")
+
+    source_type = get_reference_type(reference.type)
+    return render_template(
+        "new_source.html",
+        source_type=source_type,
+        source_types=get_reference_types(),
+        CITATION_KEY_REGEX=CITATION_KEY_REGEX,
+        prefilled_fields=reference.fields
+    )
 
 # testausta varten oleva reitti
 if test_env:
