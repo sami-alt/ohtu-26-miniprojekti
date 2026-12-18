@@ -11,6 +11,8 @@
 
 [Testikattavuusraportti](https://app.codecov.io/gh/sami-alt/ohtu-26-miniprojekti)
 
+[Loppuraportti](https://github.com/sami-alt/ohtu-26-miniprojekti/blob/main/raportti.pdf)
+
 ### Definition of Done
 
 - User storyille tulee määritellä hyväksymiskriteerit, jotka dokumentoidaan sprintistä 2 alkaen Robot Frameworkin testeillä.
